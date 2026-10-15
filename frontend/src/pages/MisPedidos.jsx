@@ -29,11 +29,11 @@ export default function MisPedidos() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-semibold">Mis pedidos</h1>
+      <h1 className="text-4xl">Mis pedidos</h1>
       {pedidos.length === 0 ? (
         <Tarjeta className="text-center">
           <p className="text-stone-600">Aún no tienes pedidos.</p>
-          <Link to="/" className="mt-2 inline-block font-medium text-choclo-700">
+          <Link to="/" className="mt-2 inline-block font-medium text-ink">
             Hacer mi primer pedido
           </Link>
         </Tarjeta>
@@ -42,7 +42,7 @@ export default function MisPedidos() {
           <ul className="divide-y divide-stone-100">
             {pedidos.map((p) => (
               <li key={p.codigo}>
-                <Link to={`/pedidos/${p.codigo}`} className="flex flex-wrap items-center gap-3 p-4 hover:bg-stone-50">
+                <Link to={`/pedidos/${p.codigo}`} className="flex flex-wrap items-center gap-3 p-4 hover:bg-mist">
                   <div className="min-w-48 flex-1">
                     <p className="font-medium">{p.codigo}</p>
                     <p className="text-sm text-stone-500">Recojo: {fechaHoraLima(p.fechaRecojo)}</p>

@@ -74,7 +74,7 @@ export default function PlanoMesas() {
     <div className="space-y-4">
       <AvisosSalon />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Mesas</h1>
+        <h1 className="text-4xl">Mesas</h1>
         <div className="flex flex-wrap gap-2">
           <Boton tamano="sm" variante={soloMias ? 'primario' : 'secundario'} onClick={() => setSoloMias((v) => !v)} aria-pressed={soloMias}>
             Mis mesas
@@ -121,7 +121,7 @@ export default function PlanoMesas() {
                     key={m.id}
                     onClick={() => tocar(m)}
                     disabled={uniendo && m.estado !== 'LIBRE'}
-                    className={`flex min-h-28 flex-col rounded-xl border-2 p-3 text-left transition disabled:opacity-40 ${estilo.tarjeta} ${elegida ? 'outline-4 outline-choclo-500' : ''}`}
+                    className={`flex min-h-28 flex-col rounded-none border-2 p-3 text-left transition disabled:opacity-40 ${estilo.tarjeta} ${elegida ? 'outline-4 outline-ink' : ''}`}
                     aria-label={`Mesa ${m.numero}, ${estilo.texto}`}
                   >
                     <span className="text-2xl font-bold">{m.numero}</span>

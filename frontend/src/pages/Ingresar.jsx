@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { INICIO_POR_ROL, useAuth } from '../context/AuthContext';
 import { mensajeError } from '../lib/api';
+import { Boton, Campo, claseInput } from '../components/ui';
 
 export default function Ingresar() {
   const { iniciarSesion } = useAuth();
@@ -39,76 +40,66 @@ export default function Ingresar() {
   }
 
   return (
-    <div className="mx-auto max-w-sm rounded-2xl border border-stone-200 bg-white p-6">
-      <h1 className="text-xl font-semibold">Ingresar</h1>
-      <div className="mt-4 grid grid-cols-2 rounded-lg bg-stone-100 p-1 text-sm">
-        {[
-          ['password', 'Con contraseña'],
-          ['pin', 'Personal (PIN)'],
-        ].map(([valor, texto]) => (
-          <button
-            key={valor}
-            type="button"
-            onClick={() => setModo(valor)}
-            className={`rounded-md py-1.5 ${modo === valor ? 'bg-white font-medium shadow-sm' : 'text-stone-600'}`}
-          >
-            {texto}
-          </button>
-        ))}
+    <div className="mx-auto grid max-w-4xl border border-stone-200 md:grid-cols-2">
+      <div className="hidden flex-col justify-between bg-ink p-10 text-white md:flex">
+        <p className="etiqueta text-maiz">Tu cuenta</p>
+        <div>
+          <p className="titular text-6xl">Pide y recoge sin hacer cola</p>
+          <p className="mt-4 text-white/75">Con tu cuenta ves el estado de tus pedidos y tu código de recojo. El personal ingresa con su PIN.</p>
+        </div>
       </div>
+      <div className="bg-white p-8 sm:p-10">
+        <h1 className="text-4xl">Ingresar</h1>
+        <div className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-mist p-1 text-sm" role="group" aria-label="Forma de ingreso">
+          {[
+            ['password', 'Con contraseña'],
+            ['pin', 'Personal (PIN)'],
+          ].map(([valor, texto]) => (
+            <button
+              key={valor}
+              type="button"
+              onClick={() => setModo(valor)}
+              aria-pressed={modo === valor}
+              className={`rounded-full py-2 transition-colors ${modo === valor ? 'bg-ink text-white' : 'text-charcoal hover:text-ink'}`}
+            >
+              {texto}
+            </button>
+          ))}
+        </div>
 
-      <form onSubmit={enviar} className="mt-4 space-y-3" noValidate>
-        <label className="block text-sm">
-          Correo
-          <input
-            name="email"
-            type="email"
-            autoComplete="username"
-            value={form.email}
-            onChange={cambiar}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2"
-          />
-        </label>
-        {modo === 'password' ? (
-          <label className="block text-sm">
-            Contraseña
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              value={form.password}
-              onChange={cambiar}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2"
-            />
-          </label>
-        ) : (
-          <label className="block text-sm">
-            PIN
-            <input
-              name="pin"
-              type="password"
-              inputMode="numeric"
-              maxLength={6}
-              value={form.pin}
-              onChange={cambiar}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-center text-2xl tracking-[0.5em]"
-            />
-          </label>
-        )}
-        {error && <p className="text-sm text-red-700">{error}</p>}
-        <button
-          disabled={enviando}
-          className="w-full rounded-lg bg-choclo-600 py-2.5 font-medium text-white hover:bg-choclo-700 disabled:opacity-60"
-        >
-          {enviando ? 'Ingresando…' : 'Ingresar'}
-        </button>
-      </form>
-      <p className="mt-4 text-center text-sm text-stone-600">
-        ¿Primera vez?{' '}
-        <Link to="/registro" state={location.state} className="font-medium text-choclo-700">
-          Crea tu cuenta
-        </Link>
-      </p>
+        <form onSubmit={enviar} className="mt-6 space-y-4" noValidate>
+          <Campo etiqueta="Correo">
+            <input name="email" type="email" autoComplete="username" value={form.email} onChange={cambiar} className={claseInput} />
+          </Campo>
+          {modo === 'password' ? (
+            <Campo etiqueta="Contraseña">
+              <input name="password" type="password" autoComplete="current-password" value={form.password} onChange={cambiar} className={claseInput} />
+            </Campo>
+          ) : (
+            <Campo etiqueta="PIN">
+              <input
+                name="pin"
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                value={form.pin}
+                onChange={cambiar}
+                className={`${claseInput} text-center text-2xl tracking-[0.5em]`}
+              />
+            </Campo>
+          )}
+          {error && <p className="text-sm text-red-700">{error}</p>}
+          <Boton variante="primario" tamano="lg" className="w-full" disabled={enviando}>
+            {enviando ? 'Ingresando…' : 'Ingresar'}
+          </Boton>
+        </form>
+        <p className="mt-6 text-sm text-charcoal">
+          ¿Primera vez?{' '}
+          <Link to="/registro" state={location.state} className="font-medium text-ink underline underline-offset-4">
+            Crea tu cuenta
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

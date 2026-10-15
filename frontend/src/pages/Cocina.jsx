@@ -17,7 +17,7 @@ export default function Cocina() {
             key={p.valor}
             onClick={() => setPestana(p.valor)}
             aria-pressed={pestana === p.valor}
-            className={`-mb-px border-b-2 px-4 py-2 ${pestana === p.valor ? 'border-choclo-600 font-medium text-choclo-900' : 'border-transparent text-stone-600'}`}
+            className={`-mb-px border-b-2 px-4 py-2 ${pestana === p.valor ? 'border-ink font-medium text-ink' : 'border-transparent text-stone-600'}`}
           >
             {p.texto}
           </button>

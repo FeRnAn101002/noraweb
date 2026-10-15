@@ -85,7 +85,7 @@ function Reclamo({ reclamo, onRespondido }) {
           </dl>
 
           {reclamo.estado === 'RESPONDIDO' ? (
-            <div className="rounded-lg bg-emerald-50 p-3 text-sm">
+            <div className="rounded-sm bg-emerald-50 p-3 text-sm">
               <p className="text-xs text-emerald-800">
                 Respondido por {reclamo.respondidoPor} el {new Date(reclamo.respondidoAt).toLocaleString('es-PE')}
               </p>
@@ -145,16 +145,16 @@ export default function ReclamosAdmin() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Libro de Reclamaciones</h1>
+          <h1 className="text-4xl">Libro de Reclamaciones</h1>
           <p className="text-sm text-stone-600">Plazo legal: 15 días hábiles improrrogables para responder reclamos y quejas.</p>
         </div>
-        <div className="flex gap-1 rounded-lg bg-stone-100 p-1 text-sm">
+        <div className="flex gap-1 rounded-sm bg-mist p-1 text-sm">
           {FILTROS.map((f) => (
             <button
               key={f.texto}
               onClick={() => setFiltro(f.valor)}
               aria-pressed={filtro === f.valor}
-              className={`rounded-md px-3 py-1.5 ${filtro === f.valor ? 'bg-white font-medium shadow-sm' : 'text-stone-600'}`}
+              className={`rounded-sm px-3 py-1.5 ${filtro === f.valor ? 'bg-white font-medium' : 'text-stone-600'}`}
             >
               {f.texto}
             </button>

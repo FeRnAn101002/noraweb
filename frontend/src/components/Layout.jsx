@@ -1,8 +1,12 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useCarrito } from '../context/CarritoContext';
+import { useNegocio } from '../lib/negocio';
+import Marca from './Marca';
 
 const ENLACES = [
+  { to: '/', texto: 'Catálogo', publico: true, fin: true },
+  { to: '/#como-funciona', texto: 'Cómo funciona', publico: true, ancla: true },
   { to: '/pedidos', texto: 'Mis pedidos', roles: ['CLIENTE'], soloRol: true },
   { to: '/mozo', texto: 'Salón', roles: ['MOZO'] },
   { to: '/cocina', texto: 'Cocina', roles: ['COCINA'] },
@@ -10,84 +14,189 @@ const ENLACES = [
   { to: '/admin', texto: 'Administración', roles: [] },
 ];
 
+const claseNav = ({ isActive }) =>
+  `relative py-1 text-[13px] tracking-[0.08em] whitespace-nowrap uppercase transition-colors ${
+    isActive ? 'text-ink after:absolute after:inset-x-0 after:-bottom-[19px] after:h-0.5 after:bg-ink' : 'text-charcoal hover:text-ink'
+  }`;
+
+function Icono({ children, ...props }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      {children}
+    </svg>
+  );
+}
+
+function EnlacesNav({ enlaces }) {
+  return enlaces.map((e) =>
+    e.ancla ? (
+      <a key={e.to} href={e.to} className={claseNav({ isActive: false })}>
+        {e.texto}
+      </a>
+    ) : (
+      <NavLink key={e.to} to={e.to} end={e.fin} className={claseNav}>
+        {e.texto}
+      </NavLink>
+    ),
+  );
+}
+
+function ColumnaPie({ titulo, children }) {
+  return (
+    <div>
+      <p className="etiqueta mb-4 text-ink">{titulo}</p>
+      <ul className="space-y-2.5 text-sm text-charcoal">{children}</ul>
+    </div>
+  );
+}
+
 export default function Layout() {
   const { usuario, cerrarSesion } = useAuth();
   const { unidades } = useCarrito();
-  const enlaces = usuario
-    ? ENLACES.filter((e) => e.roles.includes(usuario.rol) || (usuario.rol === 'ADMIN' && !e.soloRol))
-    : [];
+  const negocio = useNegocio();
+  const { pathname } = useLocation();
   const esPersonal = usuario && usuario.rol !== 'CLIENTE';
+  const enlaces = ENLACES.filter((e) =>
+    e.publico ? !esPersonal : usuario && (e.roles.includes(usuario.rol) || (usuario.rol === 'ADMIN' && !e.soloRol)),
+  );
+  const inicio = pathname === '/';
+  const horario = negocio?.horario ? `${negocio.horario.apertura} a ${negocio.horario.cierre}` : '10:00 a 18:00';
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 border-b border-choclo-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-choclo-900">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-choclo-600 text-white">N</span>
-            <span className="hidden sm:inline">Pastel de Choclo Nora</span>
-          </Link>
-          <nav className="flex flex-1 gap-1 overflow-x-auto text-sm">
-            {enlaces.map((e) => (
-              <NavLink
-                key={e.to}
-                to={e.to}
-                className={({ isActive }) =>
-                  `rounded-md px-3 py-1.5 whitespace-nowrap ${isActive ? 'bg-choclo-100 text-choclo-900' : 'text-stone-600 hover:bg-stone-100'}`
-                }
-              >
-                {e.texto}
-              </NavLink>
-            ))}
-          </nav>
-          {!esPersonal && (
-            <Link to="/carrito" className="relative rounded-md px-2 py-1.5 text-stone-700 hover:bg-stone-100" aria-label={`Carrito, ${unidades} productos`}>
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="9.5" cy="19.5" r="1.3" />
-                <circle cx="17" cy="19.5" r="1.3" />
-              </svg>
-              {unidades > 0 && (
-                <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-choclo-600 px-1 text-xs font-semibold text-white">
-                  {unidades}
-                </span>
-              )}
-            </Link>
-          )}
-          {usuario ? (
-            <div className="flex items-center gap-3 text-sm">
-              <span className="hidden text-stone-600 md:inline">{usuario.nombres}</span>
-              <button onClick={cerrarSesion} className="rounded-md border border-stone-300 px-3 py-1.5 hover:bg-stone-100">
-                Salir
-              </button>
-            </div>
-          ) : (
-            <Link to="/ingresar" className="rounded-md bg-choclo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-choclo-700">
-              Ingresar
-            </Link>
-          )}
+      {!esPersonal && (
+        <div className="bg-porcelain px-4 py-2 text-center text-xs text-ink print:hidden">
+          Pide con anticipación y recoge sin hacer cola · Atendemos de {horario} en Pachía, Tacna
         </div>
+      )}
+
+      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white print:hidden">
+        <div className="mx-auto grid h-[72px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6">
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Principal">
+            <EnlacesNav enlaces={enlaces} />
+          </nav>
+          <div className="md:hidden" />
+
+          <Link to="/" aria-label="Pastel de Choclo Nora, inicio">
+            <Marca />
+          </Link>
+
+          <div className="flex items-center justify-end gap-1 text-ink">
+            {usuario ? (
+              <>
+                <span className="mr-2 hidden text-[13px] text-charcoal lg:inline">{usuario.nombres}</span>
+                <button onClick={cerrarSesion} className="rounded-full p-2 hover:bg-mist" aria-label="Cerrar sesión" title="Cerrar sesión">
+                  <Icono>
+                    <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
+                  </Icono>
+                </button>
+              </>
+            ) : (
+              <Link to="/ingresar" className="rounded-full p-2 hover:bg-mist" aria-label="Ingresar a mi cuenta" title="Ingresar">
+                <Icono>
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+                </Icono>
+              </Link>
+            )}
+            {!esPersonal && (
+              <Link to="/carrito" className="relative rounded-full p-2 hover:bg-mist" aria-label={`Carrito, ${unidades} productos`}>
+                <Icono>
+                  <path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8Z" />
+                  <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                </Icono>
+                {unidades > 0 && (
+                  <span className="absolute top-0.5 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ink px-1 text-[10px] font-semibold text-white">
+                    {unidades}
+                  </span>
+                )}
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {enlaces.length > 0 && (
+          <nav className="flex gap-6 overflow-x-auto border-t border-stone-200 px-4 py-3 [scrollbar-width:none] md:hidden" aria-label="Principal (móvil)">
+            <EnlacesNav enlaces={enlaces} />
+          </nav>
+        )}
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <main className={inicio ? 'flex-1' : 'mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10'}>
         <Outlet />
       </main>
 
-      <footer className="border-t border-stone-200 bg-white text-xs text-stone-500">
-        <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-4">
-          <span>Pachía, Tacna · Precios incluyen IGV</span>
-          <Link
-            to="/libro-reclamaciones"
-            className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 px-2 py-1 font-medium text-stone-700 hover:bg-stone-100"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" strokeLinejoin="round" />
-              <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" strokeLinejoin="round" />
-              <path d="M8 7h8M8 10.5h6" strokeLinecap="round" />
-            </svg>
-            Libro de Reclamaciones
-          </Link>
-          <Link to="/terminos" className="hover:text-stone-800">Términos y condiciones</Link>
-          <Link to="/privacidad" className="hover:text-stone-800">Política de privacidad</Link>
+      <footer className="border-t border-stone-200 bg-white print:hidden">
+        {/* El personal ve solo la barra inferior; los clientes, el pie completo de la tienda */}
+        <div className={`mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1.2fr] ${esPersonal ? 'hidden' : ''}`}>
+          <div className="space-y-4">
+            <Marca />
+            <p className="max-w-xs text-sm text-charcoal">
+              Pastel de choclo y humitas hechos cada madrugada con la receta de la familia y el choclo de Pachía.
+            </p>
+          </div>
+          <ColumnaPie titulo="Tienda">
+            <li>
+              <Link to="/" className="hover:text-ink">
+                Catálogo del día
+              </Link>
+            </li>
+            <li>
+              <Link to="/carrito" className="hover:text-ink">
+                Carrito
+              </Link>
+            </li>
+            <li>
+              <Link to="/pedidos" className="hover:text-ink">
+                Mis pedidos
+              </Link>
+            </li>
+          </ColumnaPie>
+          <ColumnaPie titulo="Ayuda">
+            <li>
+              <a href="/#como-funciona" className="hover:text-ink">
+                Cómo funciona
+              </a>
+            </li>
+            <li>
+              <Link to="/terminos" className="hover:text-ink">
+                Términos y condiciones
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacidad" className="hover:text-ink">
+                Política de privacidad
+              </Link>
+            </li>
+          </ColumnaPie>
+          <ColumnaPie titulo="Visítanos">
+            <li>{negocio?.direccion ?? 'Pachía, Tacna'}</li>
+            <li>Todos los días de {horario}</li>
+            {negocio?.telefono && <li>{negocio.telefono}</li>}
+            {negocio?.email && (
+              <li>
+                <a href={`mailto:${negocio.email}`} className="hover:text-ink">
+                  {negocio.email}
+                </a>
+              </li>
+            )}
+          </ColumnaPie>
+        </div>
+        <div className={esPersonal ? '' : 'border-t border-stone-200'}>
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-charcoal sm:px-6">
+            <span>
+              © {new Date().getFullYear()} {negocio?.razonSocial || negocio?.nombre || 'Pastel de Choclo y Humitas Nora'}
+              {negocio?.ruc && ` · RUC ${negocio.ruc}`} · Precios incluyen IGV
+            </span>
+            <Link to="/libro-reclamaciones" className="inline-flex items-center gap-2 border border-ink px-3 py-2 font-medium tracking-[0.06em] text-ink uppercase hover:bg-mist">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" strokeLinejoin="round" />
+                <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" strokeLinejoin="round" />
+                <path d="M8 7h8M8 10.5h6" strokeLinecap="round" />
+              </svg>
+              Libro de Reclamaciones
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

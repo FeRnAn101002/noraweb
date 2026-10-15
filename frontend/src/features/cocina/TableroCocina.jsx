@@ -4,6 +4,8 @@ import { obtenerSocket } from '../../lib/socket';
 import { activarSonido, minutosDesde, sonar, sonidoActivo } from '../../lib/avisos';
 import { textoCorte } from '../../context/CarritoContext';
 import { Aviso, Boton } from '../../components/ui';
+import { TicketComanda } from '../../components/Tickets';
+import { useImpresion } from '../../components/Impresion';
 
 const COLUMNAS = [
   { estado: 'NUEVA', titulo: 'Nuevas', borde: 'border-amber-400' },
@@ -24,40 +26,13 @@ function leerAutoimpresion() {
   }
 }
 
-// Ticket de 80 mm para la impresora térmica (ver estilos de impresión en index.css)
-function TicketComanda({ comanda }) {
-  if (!comanda) return null;
-  return (
-    <div className="ticket hidden p-2 font-mono text-[12px] leading-snug text-black print:block">
-      <p className="text-center text-base font-bold">COMANDA #{comanda.numero}</p>
-      <p className="text-center font-bold">{origen(comanda).toUpperCase()}</p>
-      {comanda.mozo && <p className="text-center">Mozo: {comanda.mozo.nombres}</p>}
-      {comanda.fechaRecojo && <p className="text-center">RECOJO {hora(comanda.fechaRecojo)}</p>}
-      <p>{new Intl.DateTimeFormat('es-PE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Lima' }).format(new Date(comanda.createdAt))}</p>
-      <p>--------------------------------</p>
-      {comanda.items
-        .filter((i) => !i.anulado)
-        .map((i) => (
-          <div key={i.id}>
-            <p className="font-bold">
-              {i.cantidad} {i.nombre}
-            </p>
-            {i.corte && <p>&gt;&gt; CORTE: {textoCorte(i.corte).toUpperCase()}</p>}
-            {i.nota && <p>&nbsp;&nbsp;nota: {i.nota}</p>}
-          </div>
-        ))}
-      <p>--------------------------------</p>
-    </div>
-  );
-}
-
 function Tarjeta({ comanda, onEstado, onImprimir }) {
   const minutos = minutosDesde(comanda.createdAt);
   const atrasada = comanda.estado !== 'LISTA' && comanda.canal !== 'WEB' && minutos >= MINUTOS_ALERTA;
   const programada = comanda.canal === 'WEB' && new Date(comanda.horaObjetivo) > new Date();
 
   return (
-    <article className={`rounded-xl border-2 bg-white p-3 ${atrasada ? 'border-red-500' : 'border-stone-200'}`}>
+    <article className={`rounded-none border-2 bg-white p-3 ${atrasada ? 'border-red-500' : 'border-stone-200'}`}>
       <header className="flex items-start justify-between gap-2">
         <div>
           <p className="text-xs text-stone-500">#{comanda.numero}</p>
@@ -79,7 +54,7 @@ function Tarjeta({ comanda, onEstado, onImprimir }) {
           <li key={i.id} className={i.anulado ? 'text-stone-400 line-through' : ''}>
             <span className="text-lg font-bold">{i.cantidad}</span> <span className="font-medium">{i.nombre}</span>
             {i.corte && (
-              <span className="ml-1 rounded bg-choclo-100 px-1.5 py-0.5 text-xs font-bold text-choclo-900 uppercase">{textoCorte(i.corte)}</span>
+              <span className="ml-1 rounded bg-maiz-soft px-1.5 py-0.5 text-xs font-bold text-ink uppercase">{textoCorte(i.corte)}</span>
             )}
             {i.nota && <span className="block text-sm text-red-700">“{i.nota}”</span>}
             {i.anulado && <span className="ml-1 text-xs font-medium text-red-600 no-underline">ANULADO</span>}
@@ -121,18 +96,17 @@ export default function TableroCocina() {
   const [error, setError] = useState('');
   const [sonido, setSonido] = useState(sonidoActivo());
   const [autoimpresion, setAutoimpresion] = useState(leerAutoimpresion);
-  const [aImprimir, setAImprimir] = useState(null);
+  const { imprimir: imprimirTicket, zona } = useImpresion();
   const [, setReloj] = useState(0);
   const conocidas = useRef(null);
 
-  const imprimir = useCallback((comanda) => {
-    setAImprimir(comanda);
-    // Espera a que el ticket se pinte antes de abrir el diálogo de impresión
-    setTimeout(() => {
-      window.print();
+  const imprimir = useCallback(
+    (comanda) => {
+      imprimirTicket(<TicketComanda comanda={comanda} />);
       api.post(`/cocina/comandas/${comanda.id}/impresa`).catch(() => {});
-    }, 50);
-  }, []);
+    },
+    [imprimirTicket],
+  );
 
   const cargar = useCallback(() => {
     api
@@ -188,7 +162,7 @@ export default function TableroCocina() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <h1 className="text-2xl font-semibold">Comandas</h1>
+        <h1 className="text-4xl">Comandas</h1>
         <div className="flex flex-wrap gap-2">
           {!sonido && (
             <Boton variante="primario" tamano="sm" onClick={() => setSonido(activarSonido())}>
@@ -213,8 +187,8 @@ export default function TableroCocina() {
           {COLUMNAS.map((col) => {
             const lista = comandas.filter((c) => c.estado === col.estado);
             return (
-              <section key={col.estado} className={`min-h-40 rounded-xl border-t-4 bg-stone-100 p-3 ${col.borde}`}>
-                <h2 className="mb-3 flex items-center justify-between font-semibold">
+              <section key={col.estado} className={`min-h-40 rounded-none border-t-4 bg-mist p-3 ${col.borde}`}>
+                <h2 className="mb-3 flex items-center justify-between text-lg">
                   {col.titulo}
                   <span className="rounded-full bg-white px-2 text-sm">{lista.length}</span>
                 </h2>
@@ -230,7 +204,7 @@ export default function TableroCocina() {
         </div>
       )}
 
-      <TicketComanda comanda={aImprimir} />
+      {zona}
     </div>
   );
 }

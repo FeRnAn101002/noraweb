@@ -11,10 +11,10 @@ export default function Carrito() {
 
   if (carrito.items.length === 0) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-8 text-center">
-        <h1 className="text-xl font-semibold">Tu carrito está vacío</h1>
+      <div className="mx-auto max-w-md rounded-none border border-stone-200 bg-white p-8 text-center">
+        <h1 className="text-3xl">Tu carrito está vacío</h1>
         <p className="mt-2 text-stone-600">Elige tus pasteles y humitas para recogerlos sin hacer cola.</p>
-        <Link to="/" className="mt-4 inline-block rounded-lg bg-choclo-600 px-5 py-2.5 font-medium text-white hover:bg-choclo-700">
+        <Link to="/" className="mt-4 inline-block rounded-sm bg-ink px-5 py-2.5 font-medium text-white hover:bg-ink-soft">
           Ver catálogo
         </Link>
       </div>
@@ -24,10 +24,10 @@ export default function Carrito() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-semibold">Tu carrito</h1>
+        <h1 className="text-4xl">Tu carrito</h1>
         <p className="text-sm text-stone-600">
           Para: <strong>{etiquetaDia(carrito.fecha)}</strong> ·{' '}
-          <Link to="/" className="text-choclo-700 underline">
+          <Link to="/" className="text-ink underline">
             cambiar
           </Link>
         </p>
@@ -39,7 +39,7 @@ export default function Carrito() {
             const clave = claveItem(i);
             return (
               <li key={clave} className="flex flex-wrap items-center gap-3 p-4">
-                <div className="grid h-14 w-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-choclo-100 text-choclo-600" aria-hidden="true">
+                <div className="grid h-14 w-16 shrink-0 place-items-center overflow-hidden rounded-sm bg-maiz-soft text-ink" aria-hidden="true">
                   {i.imagenUrl ? <img src={i.imagenUrl} alt="" className="h-full w-full object-cover" /> : i.nombre.charAt(0)}
                 </div>
                 <div className="min-w-40 flex-1">
@@ -69,7 +69,7 @@ export default function Carrito() {
         </ul>
         <div className="flex items-center justify-between border-t border-stone-200 p-4">
           <span className="text-stone-600">Total (incluye IGV)</span>
-          <span className="text-2xl font-semibold text-choclo-900">{soles(carrito.total)}</span>
+          <span className="text-2xl font-semibold text-ink">{soles(carrito.total)}</span>
         </div>
       </Tarjeta>
 

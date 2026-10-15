@@ -2,23 +2,74 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api, mensajeError, soles } from '../lib/api';
 import { obtenerSocket } from '../lib/socket';
-import { etiquetaDia, hoyLima, sumarDias } from '../lib/fechas';
+import { etiquetaDia, fechaLarga, hoyLima, sumarDias } from '../lib/fechas';
 import { CORTES, useCarrito } from '../context/CarritoContext';
 import { Aviso, Boton, Campo, claseInput } from '../components/ui';
 
 const DIAS_VISIBLES = 8; // hoy + 7 (RN04)
 
-function etiquetaEstado(producto, esHoy) {
+function estadoProducto(producto, esHoy) {
   switch (producto.estado) {
     case 'AGOTADO':
-      return { texto: 'Agotado', clase: 'bg-stone-200 text-stone-600' };
+      return { texto: 'Agotado', clase: 'bg-white text-charcoal ring-1 ring-stone-300' };
     case 'SIN_REGISTRO':
-      return esHoy ? { texto: 'Disponible pronto', clase: 'bg-sky-100 text-sky-800' } : { texto: 'Sin cupo web', clase: 'bg-stone-200 text-stone-600' };
+      return esHoy ? { texto: 'Disponible pronto', clase: 'bg-white text-charcoal ring-1 ring-stone-300' } : { texto: 'Sin cupo web', clase: 'bg-white text-charcoal ring-1 ring-stone-300' };
     case 'ENCARGO':
-      return { texto: `Encargo con ${producto.anticipacionDias} día`, clase: 'bg-violet-100 text-violet-800' };
+      return { texto: `Encargo · ${producto.anticipacionDias} día`, clase: 'bg-maiz-soft text-maiz-deep' };
     default:
-      return { texto: `Quedan ${producto.disponible}`, clase: 'bg-emerald-100 text-emerald-800' };
+      return { texto: `Quedan ${producto.disponible}`, clase: 'bg-ink text-white' };
   }
+}
+
+// Patrón de granos de maíz (decorativo) para el panel principal mientras no haya fotografía de campaña
+function PatronMaiz() {
+  const filas = 18;
+  const columnas = 14;
+  return (
+    <svg viewBox={`0 0 ${columnas * 18} ${filas * 22}`} className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      {Array.from({ length: filas * columnas }, (_, i) => {
+        const fila = Math.floor(i / columnas);
+        const col = i % columnas;
+        const desplazamiento = fila % 2 ? 9 : 0;
+        // Brillo irregular pero estable, para que parezca la textura de una mazorca
+        const opacidad = 0.08 + (((fila * 7 + col * 13) % 11) / 11) * 0.42;
+        return <rect key={i} x={col * 18 + desplazamiento + 2} y={fila * 22 + 2} width="14" height="18" rx="7" fill="#d99a0b" opacity={opacidad} />;
+      })}
+    </svg>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative overflow-hidden bg-ink text-white">
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] md:block">
+        <PatronMaiz />
+        <div className="absolute inset-0 bg-ink/35" />
+      </div>
+      <div className="relative mx-auto flex min-h-[460px] max-w-7xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 md:min-h-[560px] md:pb-20">
+        <p className="etiqueta text-maiz">Pachía · Tacna</p>
+        <h1 className="titular mt-4 max-w-3xl text-[64px] leading-[0.95] sm:text-[88px] lg:text-[112px]">
+          Pastel de choclo
+          <br />
+          de Pachía
+        </h1>
+        <p className="mt-6 max-w-xl text-lg font-medium text-white/85 sm:text-2xl sm:leading-9">
+          Hecho cada madrugada. Pide hoy, paga en línea y recógelo a tu hora, sin hacer cola.
+        </p>
+        <div className="mt-9 flex flex-wrap items-center gap-6">
+          <a href="#catalogo" className="rounded-sm border border-white bg-white px-7 py-3.5 text-sm font-medium tracking-[0.06em] text-ink uppercase hover:bg-mist">
+            Pedir ahora
+          </a>
+          <a href="#como-funciona" className="group inline-flex items-center gap-2 text-sm font-medium tracking-[0.06em] uppercase">
+            Cómo funciona
+            <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function ModalAgregar({ producto, maximo, onCerrar }) {
@@ -28,51 +79,52 @@ function ModalAgregar({ producto, maximo, onCerrar }) {
   const [nota, setNota] = useState('');
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="titulo-agregar" onClick={onCerrar}>
-      <div className="w-full max-w-md rounded-t-2xl bg-white p-5 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-        <h2 id="titulo-agregar" className="text-lg font-semibold">
+    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/60 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="titulo-agregar" onClick={onCerrar}>
+      <div className="w-full max-w-md bg-white p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
+        <p className="etiqueta text-charcoal">Agregar al pedido</p>
+        <h2 id="titulo-agregar" className="mt-1 text-3xl">
           {producto.nombre}
         </h2>
-        <p className="text-choclo-900">{soles(producto.precio)} c/u</p>
+        <p className="mt-1 text-charcoal">{soles(producto.precio)} c/u</p>
 
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-6 flex items-center gap-3">
           <Boton tamano="lg" className="w-12 px-0" onClick={() => setCantidad((c) => Math.max(1, c - 1))} aria-label="Quitar uno">
             −
           </Boton>
-          <span className="w-10 text-center text-2xl font-semibold" aria-live="polite">
+          <span className="titular w-12 text-center text-4xl" aria-live="polite">
             {cantidad}
           </span>
           <Boton tamano="lg" className="w-12 px-0" disabled={cantidad >= maximo} onClick={() => setCantidad((c) => Math.min(maximo, c + 1))} aria-label="Agregar uno">
             +
           </Boton>
-          <span className="text-sm text-stone-500">máx. {maximo}</span>
+          <span className="text-sm text-charcoal">máx. {maximo}</span>
         </div>
 
         {producto.admiteCorte && (
-          <fieldset className="mt-4">
-            <legend className="text-sm text-stone-700">¿Cómo te gusta el corte? (sin costo)</legend>
-            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <fieldset className="mt-6">
+            <legend className="etiqueta text-charcoal">¿Cómo te gusta el corte? · sin costo</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
               {[{ valor: null, texto: 'Me da igual' }, ...CORTES].map((c) => (
                 <button
                   key={c.texto}
                   type="button"
                   onClick={() => setCorte(c.valor)}
                   aria-pressed={corte === c.valor}
-                  className={`rounded-lg border px-2 py-2 text-sm ${corte === c.valor ? 'border-choclo-600 bg-choclo-50 font-medium text-choclo-900' : 'border-stone-300'}`}
+                  className={`rounded-full px-4 py-2 text-sm transition-colors ${corte === c.valor ? 'bg-ink text-white' : 'bg-mist text-ink hover:bg-porcelain'}`}
                 >
                   {c.texto}
                 </button>
               ))}
             </div>
-            <p className="mt-1 text-xs text-stone-500">Se atiende según la disponibilidad de la fuente.</p>
+            <p className="mt-2 text-xs text-charcoal">Se atiende según la disponibilidad de la fuente.</p>
           </fieldset>
         )}
 
-        <Campo etiqueta="Nota para la cocina (opcional)" className="mt-4">
+        <Campo etiqueta="Nota para la cocina (opcional)" className="mt-6">
           <input value={nota} onChange={(e) => setNota(e.target.value)} maxLength={160} className={claseInput} placeholder="Bien calientito, por favor" />
         </Campo>
 
-        <div className="mt-5 flex gap-2">
+        <div className="mt-8 flex gap-2">
           <Boton
             variante="primario"
             tamano="lg"
@@ -95,27 +147,41 @@ function ModalAgregar({ producto, maximo, onCerrar }) {
 
 function TarjetaProducto({ producto, esHoy, onAgregar, enCarrito }) {
   const vendible = producto.estado === 'DISPONIBLE' && producto.disponible - enCarrito > 0;
-  const etiqueta = etiquetaEstado(producto, esHoy);
+  const estado = estadoProducto(producto, esHoy);
+  const palabra = producto.nombre.split(' ')[0];
 
   return (
-    <article className={`flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white ${producto.estado === 'DISPONIBLE' ? '' : 'opacity-60'}`}>
-      <div className="grid aspect-[4/3] place-items-center bg-choclo-100 text-4xl text-choclo-600" aria-hidden="true">
-        {producto.imagenUrl ? <img src={producto.imagenUrl} alt="" className="h-full w-full object-cover" /> : producto.nombre.charAt(0)}
+    <article className={`flex flex-col bg-mist ${producto.estado === 'DISPONIBLE' ? '' : 'text-charcoal'}`}>
+      <div className="relative aspect-[4/3] overflow-hidden">
+        {producto.imagenUrl ? (
+          <img src={producto.imagenUrl} alt={producto.nombre} className="h-full w-full object-cover" loading="lazy" />
+        ) : (
+          <div className="grid h-full place-items-center" aria-hidden="true">
+            <span className="titular text-[40px] text-ink/[0.07] sm:text-[56px] lg:text-[64px]">{palabra}</span>
+          </div>
+        )}
+        <span className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-[10px] sm:top-3 sm:left-3 sm:px-3 sm:text-[11px] font-medium tracking-[0.04em] uppercase ${estado.clase}`}>{estado.texto}</span>
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="leading-snug font-medium">{producto.nombre}</h3>
-        {producto.descripcion && <p className="text-sm text-stone-500">{producto.descripcion}</p>}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <span className="text-lg font-semibold text-choclo-900">{soles(producto.precio)}</span>
-          <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${etiqueta.clase}`}>{etiqueta.texto}</span>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <h3 className="text-[15px] leading-snug font-medium text-ink">{producto.nombre}</h3>
+        {producto.descripcion && <p className="mt-1.5 line-clamp-2 text-sm text-charcoal">{producto.descripcion}</p>}
+        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+          <span className="font-display text-2xl leading-none font-bold text-ink sm:text-[28px]">{soles(producto.precio)}</span>
+          {enCarrito > 0 && <span className="text-xs text-charcoal">{enCarrito} en tu pedido</span>}
         </div>
-        <Boton variante="primario" className="mt-2" disabled={!vendible} onClick={() => onAgregar(producto)}>
-          {producto.estado === 'AGOTADO' ? 'Agotado' : enCarrito > 0 ? `Agregar más (${enCarrito} en carrito)` : 'Agregar'}
+        <Boton className="mt-4 w-full" disabled={!vendible} onClick={() => onAgregar(producto)}>
+          {producto.estado === 'AGOTADO' ? 'Agotado' : enCarrito > 0 ? 'Agregar más' : 'Agregar'}
         </Boton>
       </div>
     </article>
   );
 }
+
+const PASOS = [
+  { titulo: 'Elige día y productos', texto: 'Mira lo que queda en tiempo real y arma tu pedido hasta con 7 días de anticipación.' },
+  { titulo: 'Paga en línea', texto: 'Con tarjeta o Yape. Separamos tus productos mientras completas el pago.' },
+  { titulo: 'Recoge sin hacer cola', texto: 'Muestra tu código de recojo en caja a la hora que elegiste. Te lo enviamos por correo.' },
+];
 
 export default function Catalogo() {
   const carrito = useCarrito();
@@ -151,17 +217,18 @@ export default function Catalogo() {
   const dias = Array.from({ length: DIAS_VISIBLES }, (_, i) => sumarDias(hoy, i));
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl bg-choclo-600 px-6 py-8 text-white sm:px-10">
-        <h1 className="text-3xl font-semibold sm:text-4xl">Pide y recoge sin hacer cola</h1>
-        <p className="mt-2 max-w-xl text-choclo-50">Pastel de choclo y humitas de Pachía. Elige el día, paga en línea y recoge a la hora que quieras.</p>
-      </section>
+    <div>
+      <Hero />
 
-      <section aria-labelledby="titulo-dia">
-        <h2 id="titulo-dia" className="mb-2 text-sm font-medium text-stone-700">
-          ¿Para qué día es tu pedido?
-        </h2>
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div id="catalogo" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 pb-24 sm:px-6 md:pt-24">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="etiqueta text-charcoal">Catálogo del día</p>
+            <h2 className="titular mt-3 text-5xl md:text-6xl">¿Para cuándo es tu pedido?</h2>
+            <p className="mt-3 text-charcoal">{fechaLarga(fecha)} · la disponibilidad se actualiza en tiempo real</p>
+          </div>
+        </div>
+        <div className="-mx-1 mt-8 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Día de recojo">
           {dias.map((d) => (
             <button
               key={d}
@@ -170,44 +237,87 @@ export default function Catalogo() {
                 setAviso(carrito.items.length ? 'Cambiaste el día: revisa que lo de tu carrito siga disponible.' : '');
               }}
               aria-pressed={d === fecha}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm whitespace-nowrap ${d === fecha ? 'border-choclo-600 bg-choclo-600 font-medium text-white' : 'border-stone-300 bg-white hover:bg-stone-100'}`}
+              className={`shrink-0 rounded-full px-5 py-2.5 text-sm whitespace-nowrap transition-colors ${d === fecha ? 'bg-ink text-white' : 'bg-mist text-ink hover:bg-porcelain'}`}
             >
               {etiquetaDia(d)}
             </button>
           ))}
         </div>
+
+        {aviso && (
+          <Aviso tipo="alerta" className="mt-6">
+            {aviso}
+          </Aviso>
+        )}
+        {error && (
+          <Aviso tipo="error" className="mt-6">
+            {error}
+          </Aviso>
+        )}
+        {!catalogo && !error && <p className="mt-10 text-charcoal">Cargando catálogo…</p>}
+
+        {catalogo?.categorias.map((categoria) => (
+          <section key={categoria.id} className="mt-16">
+            <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-ink pb-3">
+              <h2 className="text-3xl md:text-4xl">{categoria.nombre}</h2>
+              <span className="etiqueta whitespace-nowrap text-charcoal">{categoria.productos.length} productos</span>
+            </div>
+            <div className="grid grid-cols-2 gap-px bg-white lg:grid-cols-4">
+              {categoria.productos.map((p) => (
+                <TarjetaProducto key={p.id} producto={p} esHoy={fecha === hoy} enCarrito={carrito.enCarrito(p.id)} onAgregar={setAgregando} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section id="como-funciona" className="scroll-mt-24 bg-porcelain">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28">
+          <p className="etiqueta text-charcoal">Cómo funciona</p>
+          <h2 className="titular mt-3 max-w-2xl text-5xl md:text-6xl">Pide y recoge sin hacer cola</h2>
+          <ol className="mt-12 grid gap-px bg-porcelain md:grid-cols-3">
+            {PASOS.map((p, i) => (
+              <li key={p.titulo} className="bg-white p-8 md:p-10">
+                <span className="titular text-6xl text-maiz">{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="mt-6 text-lg font-medium">{p.titulo}</h3>
+                <p className="mt-2 text-charcoal">{p.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      {aviso && <Aviso tipo="alerta">{aviso}</Aviso>}
-      {error && <Aviso tipo="error">{error}</Aviso>}
-      {!catalogo && !error && <p className="text-stone-500">Cargando catálogo…</p>}
-
-      {catalogo?.categorias.map((categoria) => (
-        <section key={categoria.id}>
-          <h2 className="mb-3 text-xl font-semibold">{categoria.nombre}</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {categoria.productos.map((p) => (
-              <TarjetaProducto key={p.id} producto={p} esHoy={fecha === hoy} enCarrito={carrito.enCarrito(p.id)} onAgregar={setAgregando} />
-            ))}
+      <section className="bg-ink text-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-28">
+          <div>
+            <p className="etiqueta text-maiz">Atención de siempre</p>
+            <h2 className="titular mt-3 text-5xl md:text-6xl">Tu corte, como en el mostrador</h2>
+            <p className="mt-6 max-w-md text-lg text-white/80">
+              Elige la parte de la fuente que prefieres al agregar tu pastel. Sin costo adicional, según la disponibilidad de la fuente.
+            </p>
           </div>
-        </section>
-      ))}
+          <ul className="grid grid-cols-2 gap-px self-end bg-white/15">
+            {CORTES.map((c) => (
+              <li key={c.valor} className="bg-ink p-6">
+                <span className="titular text-4xl">{c.texto}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       {carrito.unidades > 0 && (
-        <div className="sticky bottom-4 z-20 flex justify-center">
-          <Link to="/carrito" className="flex items-center gap-3 rounded-full bg-stone-900 px-6 py-3 font-medium text-white shadow-lg hover:bg-stone-800">
-            Ver carrito ({carrito.unidades}) · {soles(carrito.total)}
+        <div className="sticky bottom-0 z-20 border-t border-ink bg-ink text-white">
+          <Link to="/carrito" className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 text-sm font-medium tracking-[0.06em] uppercase sm:px-6">
+            <span>
+              Tu pedido · {carrito.unidades} {carrito.unidades === 1 ? 'producto' : 'productos'}
+            </span>
+            <span>{soles(carrito.total)} →</span>
           </Link>
         </div>
       )}
 
-      {agregando && (
-        <ModalAgregar
-          producto={agregando}
-          maximo={Math.min(50, agregando.disponible - carrito.enCarrito(agregando.id))}
-          onCerrar={() => setAgregando(null)}
-        />
-      )}
+      {agregando && <ModalAgregar producto={agregando} maximo={Math.min(50, agregando.disponible - carrito.enCarrito(agregando.id))} onCerrar={() => setAgregando(null)} />}
     </div>
   );
 }

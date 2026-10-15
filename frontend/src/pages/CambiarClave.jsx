@@ -41,8 +41,8 @@ export default function CambiarClave() {
   }
 
   return (
-    <div className="mx-auto max-w-sm rounded-2xl border border-stone-200 bg-white p-6">
-      <h1 className="text-xl font-semibold">Cambia tu clave</h1>
+    <div className="mx-auto max-w-sm rounded-none border border-stone-200 bg-white p-6">
+      <h1 className="text-3xl">Cambia tu clave</h1>
       {usuario.debeCambiarClave && (
         <Aviso tipo="alerta" className="mt-3">
           Estás usando una clave temporal. Crea una propia para continuar.

@@ -58,7 +58,7 @@ export default function PreventaAdmin() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Cupos de preventa web</h1>
+          <h1 className="text-4xl">Cupos de preventa web</h1>
           <p className="text-sm text-stone-600">
             Cuántas unidades se pueden vender por la web para cada día, antes de que cocina registre la producción.
           </p>
@@ -77,7 +77,7 @@ export default function PreventaAdmin() {
             <tr className="border-b border-stone-200 text-left">
               <th className="px-4 py-3 font-medium">Producto</th>
               {datos.fechas.map((f, i) => (
-                <th key={f} className={`px-2 py-3 text-center font-medium capitalize ${esFinDeSemana(f) ? 'bg-choclo-50' : ''}`}>
+                <th key={f} className={`px-2 py-3 text-center font-medium capitalize ${esFinDeSemana(f) ? 'bg-porcelain' : ''}`}>
                   {i === 0 ? 'Hoy' : formatoDia.format(new Date(`${f}T00:00:00Z`))}
                 </th>
               ))}
@@ -92,7 +92,7 @@ export default function PreventaAdmin() {
                   const valor = cambios[clave] ?? d.cupoPreventa;
                   const ocupado = d.vendido + d.reservado;
                   return (
-                    <td key={d.fecha} className={`px-2 py-2 text-center ${esFinDeSemana(d.fecha) ? 'bg-choclo-50' : ''}`}>
+                    <td key={d.fecha} className={`px-2 py-2 text-center ${esFinDeSemana(d.fecha) ? 'bg-porcelain' : ''}`}>
                       {d.produccion != null ? (
                         <div title="Producción registrada: ya no se usa el cupo">
                           <span className="font-semibold">{d.produccion}</span>
@@ -113,7 +113,7 @@ export default function PreventaAdmin() {
                                 return siguiente;
                               });
                             }}
-                            className={`w-16 rounded-md border px-1 py-1 text-center ${cambios[clave] !== undefined ? 'border-choclo-500 bg-choclo-50' : 'border-stone-300'}`}
+                            className={`w-16 rounded-sm border px-1 py-1 text-center ${cambios[clave] !== undefined ? 'border-ink bg-porcelain' : 'border-stone-300'}`}
                             aria-label={`Cupo de ${p.nombre} para ${d.fecha}`}
                           />
                           <div className="mt-0.5 text-xs text-stone-500">{ocupado > 0 ? `${ocupado} vendidas` : ' '}</div>

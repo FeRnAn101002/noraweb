@@ -87,13 +87,13 @@ export default function Checkout() {
   return (
     <form onSubmit={confirmar} className="mx-auto grid max-w-4xl gap-5 lg:grid-cols-[1fr_320px]" noValidate>
       <div className="space-y-5">
-        <h1 className="text-2xl font-semibold">Confirma tu pedido</h1>
+        <h1 className="text-4xl">Confirma tu pedido</h1>
 
         <Tarjeta>
-          <h2 className="font-semibold">1. Hora de recojo</h2>
+          <h2 className="text-lg">1. Hora de recojo</h2>
           <p className="text-sm text-stone-600">
             {fechaLarga(carrito.fecha)} · Pachía ·{' '}
-            <Link to="/" className="text-choclo-700 underline">
+            <Link to="/" className="text-ink underline">
               cambiar día
             </Link>
           </p>
@@ -113,7 +113,7 @@ export default function Checkout() {
                   setHora(h);
                   setErrores((e) => ({ ...e, hora: undefined }));
                 }}
-                className={`rounded-lg border py-2 text-sm ${hora === h ? 'border-choclo-600 bg-choclo-600 font-medium text-white' : 'border-stone-300 bg-white hover:bg-stone-100'}`}
+                className={`rounded-sm border py-2 text-sm ${hora === h ? 'border-ink bg-ink font-medium text-white' : 'border-stone-300 bg-white hover:bg-mist'}`}
               >
                 {h}
               </button>
@@ -123,7 +123,7 @@ export default function Checkout() {
         </Tarjeta>
 
         <Tarjeta>
-          <h2 className="font-semibold">2. Comprobante</h2>
+          <h2 className="text-lg">2. Comprobante</h2>
           <div className="mt-2 flex gap-4 text-sm">
             {['BOLETA', 'FACTURA'].map((t) => (
               <label key={t} className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export default function Checkout() {
 
       <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
         <Tarjeta>
-          <h2 className="font-semibold">Resumen</h2>
+          <h2 className="text-lg">Resumen</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {carrito.items.map((i) => (
               <li key={`${i.productoId}-${i.corte}-${i.nota}`} className="flex justify-between gap-2">
@@ -191,7 +191,7 @@ export default function Checkout() {
             />
             <span>
               Acepto los{' '}
-              <Link to="/terminos" target="_blank" className="text-choclo-700 underline">
+              <Link to="/terminos" target="_blank" className="text-ink underline">
                 términos y condiciones
               </Link>{' '}
               y la política de cancelación (hasta 2 horas antes del recojo).

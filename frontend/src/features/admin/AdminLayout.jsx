@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 
 const SECCIONES = [
+  { to: '/admin/reportes', texto: 'Reportes' },
   { to: '/admin/productos', texto: 'Productos' },
   { to: '/admin/stock', texto: 'Stock del día' },
   { to: '/admin/preventa', texto: 'Preventa web' },
@@ -19,7 +20,7 @@ export default function AdminLayout() {
             to={s.to}
             className={({ isActive }) =>
               `-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap ${
-                isActive ? 'border-choclo-600 font-medium text-choclo-900' : 'border-transparent text-stone-600 hover:text-stone-900'
+                isActive ? 'border-ink font-medium text-ink' : 'border-transparent text-stone-600 hover:text-stone-900'
               }`
             }
           >

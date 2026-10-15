@@ -9,7 +9,7 @@ const VIGENCIA = '15 de octubre de 2026';
 function Seccion({ titulo, children }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-lg font-semibold">{titulo}</h2>
+      <h2 className="text-xl">{titulo}</h2>
       <div className="space-y-2 text-stone-700">{children}</div>
     </section>
   );
@@ -17,9 +17,9 @@ function Seccion({ titulo, children }) {
 
 function Documento({ titulo, children }) {
   return (
-    <article className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-stone-200 bg-white p-6 sm:p-10">
+    <article className="mx-auto max-w-3xl space-y-6 rounded-none border border-stone-200 bg-white p-6 sm:p-10">
       <header>
-        <h1 className="text-2xl font-semibold">{titulo}</h1>
+        <h1 className="text-4xl">{titulo}</h1>
         <p className="text-sm text-stone-500">Vigente desde el {VIGENCIA}</p>
       </header>
       {children}
@@ -109,7 +109,7 @@ export function Terminos() {
 
       <Seccion titulo="10. Reclamos">
         <p>
-          Si algo no salió bien, cuéntanos en el <Link to="/libro-reclamaciones" className="text-choclo-700 underline">Libro de Reclamaciones virtual</Link>.
+          Si algo no salió bien, cuéntanos en el <Link to="/libro-reclamaciones" className="text-ink underline">Libro de Reclamaciones virtual</Link>.
           Respondemos en un plazo no mayor a 15 días hábiles.
         </p>
       </Seccion>
@@ -117,7 +117,7 @@ export function Terminos() {
       <Seccion titulo="11. Ley aplicable">
         <p>
           Estos términos se rigen por las leyes del Perú, en especial el Código de Protección y Defensa del Consumidor (Ley N.° 29571). Tus
-          datos se tratan según nuestra <Link to="/privacidad" className="text-choclo-700 underline">política de privacidad</Link>.
+          datos se tratan según nuestra <Link to="/privacidad" className="text-ink underline">política de privacidad</Link>.
         </p>
         <p>Podemos actualizar estos términos; los cambios rigen desde su publicación y no afectan los pedidos ya pagados.</p>
       </Seccion>
@@ -194,7 +194,7 @@ export function Privacidad() {
           Puedes pedir acceso, rectificación, cancelación u oposición al tratamiento de tus datos, y revocar tu consentimiento, escribiendo
           {negocio?.email ? (
             <>
-              {' '}a <a href={`mailto:${negocio.email}`} className="text-choclo-700 underline">{negocio.email}</a>
+              {' '}a <a href={`mailto:${negocio.email}`} className="text-ink underline">{negocio.email}</a>
             </>
           ) : (
             ' a nuestro correo de contacto'

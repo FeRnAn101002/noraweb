@@ -14,12 +14,12 @@ function CodigoRecojo({ codigo }) {
   }, [codigo]);
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl bg-choclo-50 p-5 text-center sm:flex-row sm:text-left">
-      {qr && <img src={qr} alt={`Código QR de recojo ${codigo}`} className="h-36 w-36 rounded-lg bg-white p-1" />}
+    <div className="flex flex-col items-center gap-3 rounded-none bg-porcelain p-5 text-center sm:flex-row sm:text-left">
+      {qr && <img src={qr} alt={`Código QR de recojo ${codigo}`} className="h-36 w-36 rounded-sm bg-white p-1" />}
       <div>
-        <p className="text-sm text-choclo-900">Código de recojo</p>
-        <p className="font-mono text-4xl font-bold tracking-[0.3em] text-choclo-900">{codigo}</p>
-        <p className="mt-1 text-sm text-choclo-900">Muéstralo en caja para recoger tu pedido sin hacer cola.</p>
+        <p className="text-sm text-ink">Código de recojo</p>
+        <p className="font-mono text-4xl font-bold tracking-[0.3em] text-ink">{codigo}</p>
+        <p className="mt-1 text-sm text-ink">Muéstralo en caja para recoger tu pedido sin hacer cola.</p>
       </div>
     </div>
   );
@@ -65,7 +65,7 @@ export default function PedidoDetalle() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Pedido {pedido.codigo}</h1>
+        <h1 className="text-4xl">Pedido {pedido.codigo}</h1>
         <Insignia color={estado?.color}>{estado?.texto ?? pedido.estado}</Insignia>
       </div>
 
@@ -137,7 +137,7 @@ export default function PedidoDetalle() {
       )}
 
       <div className="flex flex-wrap justify-between gap-2 text-sm">
-        <Link to="/pedidos" className="text-choclo-700">
+        <Link to="/pedidos" className="text-ink">
           ← Mis pedidos
         </Link>
         <Link to={`/libro-reclamaciones?pedido=${pedido.codigo}`} className="text-stone-500 hover:text-stone-800">

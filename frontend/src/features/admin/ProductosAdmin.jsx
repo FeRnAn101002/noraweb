@@ -100,8 +100,8 @@ function FormularioProducto({ inicial, categorias, productos, onGuardado, onCanc
   }
 
   return (
-    <Tarjeta className="border-choclo-200">
-      <h2 className="text-lg font-semibold">{esNuevo ? 'Nuevo producto' : `Editar: ${inicial.nombre}`}</h2>
+    <Tarjeta className="border-ink">
+      <h2 className="text-xl">{esNuevo ? 'Nuevo producto' : `Editar: ${inicial.nombre}`}</h2>
       <form onSubmit={guardar} className="mt-4 grid gap-4 sm:grid-cols-2" noValidate>
         <Campo etiqueta="Nombre" error={errores.nombre} className="sm:col-span-2">
           <input value={form.nombre} onChange={(e) => poner('nombre', e.target.value)} className={claseInput} placeholder="Humita salada con queso de cabra" />
@@ -187,11 +187,11 @@ function FormularioProducto({ inicial, categorias, productos, onGuardado, onCanc
 
         {!esNuevo && (
           <div className="flex items-center gap-4 sm:col-span-2">
-            <div className="grid h-20 w-24 shrink-0 place-items-center overflow-hidden rounded-lg bg-choclo-100 text-2xl text-choclo-600">
+            <div className="grid h-20 w-24 shrink-0 place-items-center overflow-hidden rounded-sm bg-maiz-soft text-2xl text-ink">
               {form.imagenUrl ? <img src={form.imagenUrl} alt={`Foto de ${form.nombre}`} className="h-full w-full object-cover" /> : form.nombre.charAt(0)}
             </div>
             <label className="cursor-pointer">
-              <span className="inline-flex rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-100">
+              <span className="inline-flex rounded-sm border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-mist">
                 {subiendo ? 'Subiendo…' : form.imagenUrl ? 'Cambiar foto' : 'Subir foto'}
               </span>
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={subirImagen} disabled={subiendo} />
@@ -237,7 +237,7 @@ function Categorias({ categorias, onCambio }) {
 
   return (
     <Tarjeta>
-      <h2 className="text-lg font-semibold">Categorías</h2>
+      <h2 className="text-xl">Categorías</h2>
       <ul className="mt-2 divide-y divide-stone-100">
         {categorias.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center gap-3 py-2">
@@ -334,7 +334,7 @@ export default function ProductosAdmin() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Productos y precios</h1>
+        <h1 className="text-4xl">Productos y precios</h1>
         {!editando && (
           <Boton variante="primario" onClick={() => { setEditando({ ...VACIO }); setAviso(''); }}>
             Nuevo producto
@@ -380,8 +380,8 @@ export default function ProductosAdmin() {
         </div>
         <ul className="divide-y divide-stone-100">
           {visibles.map((p) => (
-            <li key={p.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${p.activo ? '' : 'bg-stone-50 text-stone-500'}`}>
-              <div className="grid h-12 w-14 shrink-0 place-items-center overflow-hidden rounded-md bg-choclo-100 text-choclo-600">
+            <li key={p.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${p.activo ? '' : 'bg-mist text-stone-500'}`}>
+              <div className="grid h-12 w-14 shrink-0 place-items-center overflow-hidden rounded-sm bg-maiz-soft text-ink">
                 {p.imagenUrl ? <img src={p.imagenUrl} alt="" className="h-full w-full object-cover" /> : p.nombre.charAt(0)}
               </div>
               <div className="min-w-48 flex-1">

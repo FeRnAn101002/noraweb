@@ -43,8 +43,8 @@ export default function Registro() {
   }
 
   return (
-    <div className="mx-auto max-w-sm rounded-2xl border border-stone-200 bg-white p-6">
-      <h1 className="text-xl font-semibold">Crea tu cuenta</h1>
+    <div className="mx-auto max-w-sm rounded-none border border-stone-200 bg-white p-6">
+      <h1 className="text-3xl">Crea tu cuenta</h1>
       <p className="mt-1 text-sm text-stone-600">Para pedir por adelantado y ver el estado de tus pedidos.</p>
       <form onSubmit={enviar} className="mt-4 space-y-3" noValidate>
         <Campo etiqueta="Nombre y apellido" error={errores.nombres}>
@@ -63,7 +63,7 @@ export default function Registro() {
           <input type="checkbox" className="mt-1" checked={form.aceptaPrivacidad} onChange={(e) => poner('aceptaPrivacidad', e.target.checked)} />
           <span>
             Acepto la{' '}
-            <Link to="/privacidad" className="text-choclo-700 underline" target="_blank">
+            <Link to="/privacidad" className="text-ink underline" target="_blank">
               política de privacidad
             </Link>{' '}
             y el tratamiento de mis datos para gestionar mis pedidos.
@@ -77,7 +77,7 @@ export default function Registro() {
       </form>
       <p className="mt-4 text-center text-sm text-stone-600">
         ¿Ya tienes cuenta?{' '}
-        <Link to="/ingresar" state={location.state} className="font-medium text-choclo-700">
+        <Link to="/ingresar" state={location.state} className="font-medium text-ink">
           Ingresa
         </Link>
       </p>

@@ -51,8 +51,8 @@ function BarraVentas({ fila }) {
   const vendido = Math.min(100, (fila.vendido / total) * 100);
   const reservado = Math.min(100 - vendido, (fila.reservado / total) * 100);
   return (
-    <div className="flex h-2.5 overflow-hidden rounded-full bg-stone-100" aria-hidden="true">
-      <div className="bg-choclo-500" style={{ width: `${vendido}%` }} />
+    <div className="flex h-2.5 overflow-hidden rounded-full bg-mist" aria-hidden="true">
+      <div className="bg-maiz" style={{ width: `${vendido}%` }} />
       <div className="bg-amber-300" style={{ width: `${reservado}%` }} />
     </div>
   );
@@ -121,7 +121,7 @@ function FilaRegistrada({ fila, esAdmin, onAjustado }) {
         <BarraVentas fila={fila} />
       </div>
       {abierto && (
-        <form onSubmit={guardar} className="mt-3 flex flex-wrap items-end gap-3 rounded-lg bg-stone-50 p-3" noValidate>
+        <form onSubmit={guardar} className="mt-3 flex flex-wrap items-end gap-3 rounded-sm bg-mist p-3" noValidate>
           <Campo etiqueta="Nueva producción" ayuda={`Mínimo ${fila.vendido + fila.reservado} (ya vendido o en pago)`}>
             <input
               type="number"
@@ -260,7 +260,7 @@ export default function StockDelDia({ modo = 'cocina' }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Stock del día</h1>
+        <h1 className="text-4xl">Stock del día</h1>
         <p className="text-stone-600">{fechaLarga(stock.fecha)}</p>
       </div>
 
@@ -269,7 +269,7 @@ export default function StockDelDia({ modo = 'cocina' }) {
 
       {pendientes.length > 0 && (
         <Tarjeta>
-          <h2 className="text-lg font-semibold">Registrar producción</h2>
+          <h2 className="text-xl">Registrar producción</h2>
           <p className="mt-1 text-sm text-stone-600">
             Ingresa lo producido hoy en porciones o unidades. Se registra <strong>una sola vez</strong>; las correcciones las hace la
             administradora.
@@ -307,7 +307,7 @@ export default function StockDelDia({ modo = 'cocina' }) {
               Registrar producción ({items.length})
             </Boton>
           ) : (
-            <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <div className="mt-3 rounded-sm border border-amber-200 bg-amber-50 p-4">
               <p className="font-medium text-amber-900">¿Confirmas estas cantidades?</p>
               <ul className="mt-2 text-sm text-amber-900">
                 {items.map((i) => (
@@ -332,7 +332,7 @@ export default function StockDelDia({ modo = 'cocina' }) {
       {registrados.length > 0 && (
         <Tarjeta>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">Disponibilidad en vivo</h2>
+            <h2 className="text-xl">Disponibilidad en vivo</h2>
             <Insignia color="verde">Se actualiza solo</Insignia>
           </div>
           <ul className="divide-y divide-stone-100">
@@ -345,7 +345,7 @@ export default function StockDelDia({ modo = 'cocina' }) {
 
       {esAdmin && stock.continuos.length > 0 && (
         <Tarjeta>
-          <h2 className="text-lg font-semibold">Bebidas (stock continuo)</h2>
+          <h2 className="text-xl">Bebidas (stock continuo)</h2>
           <p className="text-sm text-stone-600">Corrige el conteo o registra reposiciones. Queda en la auditoría.</p>
           <div className="divide-y divide-stone-100">
             {stock.continuos.map((p) => (

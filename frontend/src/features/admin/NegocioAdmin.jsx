@@ -64,7 +64,7 @@ export default function NegocioAdmin() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">Datos del negocio</h1>
+      <h1 className="text-4xl">Datos del negocio</h1>
       {faltan && (
         <Aviso tipo="alerta">
           Completa la razón social y el RUC: son obligatorios en la Hoja de Reclamación virtual y en la política de privacidad.
@@ -109,7 +109,7 @@ export default function NegocioAdmin() {
       </Tarjeta>
 
       <Tarjeta>
-        <h2 className="font-semibold">Feriados nacionales</h2>
+        <h2 className="text-lg">Feriados nacionales</h2>
         <p className="text-sm text-stone-600">
           No se cuentan en el plazo de 15 días hábiles del Libro de Reclamaciones. Una fecha por línea (AAAA-MM-DD). Verifícalos cada año en
           El Peruano.

@@ -18,8 +18,8 @@ const ESTADO_COMANDA = {
 function Modal({ titulo, children, onCerrar }) {
   return (
     <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-label={titulo} onClick={onCerrar}>
-      <div className="w-full max-w-md rounded-t-2xl bg-white p-5 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-semibold">{titulo}</h2>
+      <div className="w-full max-w-md rounded-none bg-white p-5 sm:rounded-none" onClick={(e) => e.stopPropagation()}>
+        <h2 className="text-xl">{titulo}</h2>
         {children}
       </div>
     </div>
@@ -35,7 +35,7 @@ function SelectorCorte({ valor, onChange }) {
           type="button"
           onClick={() => onChange(c.valor)}
           aria-pressed={valor === c.valor}
-          className={`rounded-full border px-3 py-1 text-xs ${valor === c.valor ? 'border-choclo-600 bg-choclo-600 text-white' : 'border-stone-300 bg-white'}`}
+          className={`rounded-full border px-3 py-1 text-xs ${valor === c.valor ? 'border-ink bg-ink text-white' : 'border-stone-300 bg-white'}`}
         >
           {c.texto}
         </button>
@@ -149,7 +149,7 @@ function ModalMesas({ titulo, pedido, multiple, onElegir, onCerrar }) {
                   key={m.id}
                   onClick={() => (multiple ? setElegidas((e) => (e.includes(m.id) ? e.filter((x) => x !== m.id) : [...e, m.id])) : onElegir([m.id]))}
                   aria-pressed={elegidas.includes(m.id)}
-                  className={`rounded-lg border-2 py-3 text-lg font-bold ${elegidas.includes(m.id) ? 'border-choclo-600 bg-choclo-50' : 'border-stone-300'}`}
+                  className={`rounded-sm border-2 py-3 text-lg font-bold ${elegidas.includes(m.id) ? 'border-ink bg-porcelain' : 'border-stone-300'}`}
                 >
                   {m.numero}
                 </button>
@@ -262,10 +262,10 @@ export default function PedidoSalon() {
       <AvisosSalon />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Link to="/mozo" className="text-sm text-choclo-700">
+          <Link to="/mozo" className="text-sm text-ink">
             ← Mesas
           </Link>
-          <h1 className="text-2xl font-semibold">Mesa {pedido.mesas.join(' + ')}</h1>
+          <h1 className="text-4xl">Mesa {pedido.mesas.join(' + ')}</h1>
           <p className="text-sm text-stone-600">
             {pedido.mozo?.nombres} · hace {minutosDesde(pedido.createdAt)} min · {pedido.codigo}
           </p>
@@ -314,14 +314,14 @@ export default function PedidoSalon() {
       {aviso && <Aviso tipo="exito">{aviso}</Aviso>}
 
       {/* Productos */}
-      <section className="rounded-xl border border-stone-200 bg-white p-3">
+      <section className="rounded-none border border-stone-200 bg-white p-3">
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-2">
           {catalogo.map((c) => (
             <button
               key={c.id}
               onClick={() => setCategoria(c.id)}
               aria-pressed={categoriaActiva === c.id}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-sm whitespace-nowrap ${categoriaActiva === c.id ? 'bg-stone-900 text-white' : 'bg-stone-100'}`}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-sm whitespace-nowrap ${categoriaActiva === c.id ? 'bg-stone-900 text-white' : 'bg-mist'}`}
             >
               {c.nombre}
             </button>
@@ -335,7 +335,7 @@ export default function PedidoSalon() {
                 key={p.id}
                 onClick={() => agregar(p)}
                 disabled={quedan <= 0}
-                className="flex min-h-20 flex-col rounded-lg border-2 border-stone-200 p-2.5 text-left active:scale-95 disabled:opacity-40"
+                className="flex min-h-20 flex-col rounded-sm border-2 border-stone-200 p-2.5 text-left active:scale-95 disabled:opacity-40"
               >
                 <span className="text-sm leading-tight font-medium">{p.nombre}</span>
                 <span className="mt-auto flex w-full items-center justify-between pt-1 text-xs">
@@ -352,10 +352,10 @@ export default function PedidoSalon() {
 
       {/* Ronda en preparación */}
       {ronda.length > 0 && (
-        <section className="space-y-2 rounded-xl border-2 border-choclo-500 bg-choclo-50 p-3">
-          <h2 className="font-semibold">Nueva ronda</h2>
+        <section className="space-y-2 rounded-none border-2 border-ink bg-porcelain p-3">
+          <h2 className="text-lg">Nueva ronda</h2>
           {ronda.map((l) => (
-            <div key={l.clave} className="space-y-2 rounded-lg bg-white p-2.5">
+            <div key={l.clave} className="space-y-2 rounded-sm bg-white p-2.5">
               <div className="flex items-center gap-2">
                 <span className="flex-1 font-medium">{l.producto.nombre}</span>
                 <Boton className="w-10 px-0" onClick={() => cambiarLinea(l.clave, { cantidad: l.cantidad - 1 })} aria-label={`Quitar uno de ${l.producto.nombre}`}>
@@ -376,11 +376,11 @@ export default function PedidoSalon() {
       {/* Lo enviado */}
       {pedido.comandas.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-semibold">Enviado a cocina</h2>
+          <h2 className="text-lg">Enviado a cocina</h2>
           {[...pedido.comandas].reverse().map((c) => {
             const estado = ESTADO_COMANDA[c.estado];
             return (
-              <div key={c.id} className={`rounded-xl border bg-white p-3 ${c.estado === 'LISTA' ? 'border-emerald-500' : 'border-stone-200'}`}>
+              <div key={c.id} className={`rounded-none border bg-white p-3 ${c.estado === 'LISTA' ? 'border-emerald-500' : 'border-stone-200'}`}>
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="font-medium">Comanda #{c.numero}</span>
                   <Insignia color={estado.color}>{estado.texto}</Insignia>
@@ -390,7 +390,7 @@ export default function PedidoSalon() {
                     <li key={i.id} className={`flex flex-wrap items-center gap-2 py-1.5 ${i.anulado ? 'text-stone-400 line-through' : ''}`}>
                       <span className="flex-1">
                         {i.cantidad} × {i.nombre}
-                        {i.corte && <span className="text-choclo-700"> · {textoCorte(i.corte).toLowerCase()}</span>}
+                        {i.corte && <span className="text-ink"> · {textoCorte(i.corte).toLowerCase()}</span>}
                         {i.nota && <span className="block text-xs text-stone-500">“{i.nota}”</span>}
                       </span>
                       {!i.anulado && (
@@ -452,7 +452,7 @@ function SepararMesa({ pedido, onSeparar }) {
   return (
     <div className="mt-3 grid grid-cols-4 gap-2">
       {mesas.map((m) => (
-        <button key={m.id} onClick={() => onSeparar(m.id)} className="rounded-lg border-2 border-stone-300 py-3 text-lg font-bold">
+        <button key={m.id} onClick={() => onSeparar(m.id)} className="rounded-sm border-2 border-stone-300 py-3 text-lg font-bold">
           {m.numero}
         </button>
       ))}

@@ -1,22 +1,80 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource/barlow-condensed/900.css";
 
+/*
+ * Sistema visual de NoraWeb
+ * - Lienzo blanco y superficies neutras planas: sin sombras ni degradados; las capas se separan con
+ *   reglas de 1px y cambios de superficie.
+ * - Tinta casi negra para texto, iconos, bordes de acción y botones principales.
+ * - Un solo acento: el dorado del maíz, usado con moderación (marca, corte del pastel, gráficos).
+ * - Titulares en Barlow Condensed pesada y en mayúsculas; interfaz en Inter.
+ * - Tarjetas de esquina recta; botones e inputs con 2px; píldoras solo para insignias y filtros.
+ */
 @theme {
-  --color-choclo-50: #fffbeb;
-  --color-choclo-100: #fef3c7;
-  --color-choclo-200: #fde68a;
-  --color-choclo-500: #f59e0b;
-  --color-choclo-600: #d97706;
-  --color-choclo-700: #b45309;
-  --color-choclo-900: #78350f;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+
+  --color-ink: #131317;
+  --color-ink-soft: #2b2b31;
+  --color-charcoal: #40464b;
+  --color-steel: #949494;
+  --color-mist: #f8f8f8;
+  --color-porcelain: #f1efee;
+  --color-maiz: #d99a0b;
+  --color-maiz-soft: #fbf1d6;
+  --color-maiz-deep: #7a4f00;
 }
 
-body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+@layer base {
+  body {
+    @apply bg-white text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2 {
+    @apply font-display uppercase;
+    letter-spacing: 0.02em;
+  }
+  h1 {
+    font-weight: 800;
+    line-height: 0.95;
+  }
+  h2 {
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  ::selection {
+    @apply bg-maiz-soft text-ink;
+  }
 }
 
-/* Impresión con window.print():
-   - .ticket: tickets térmicos de 80 mm (caja y cocina)
-   - .constancia: documentos en A4 (constancia del Libro de Reclamaciones) */
+/* Etiqueta pequeña en mayúsculas (sobretítulos, encabezados de tabla, metadatos) */
+@utility etiqueta {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Titular de campaña: condensado, pesado y apretado */
+@utility titular {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: 0.015em;
+}
+
+/* Tickets: se renderizan en un portal fuera de #root y solo se ven al imprimir */
+.zona-impresion {
+  display: none;
+}
+
 @media print {
   @page {
     margin: 12mm;
@@ -25,21 +83,27 @@ body {
     size: 80mm auto;
     margin: 0;
   }
-  body * {
-    visibility: hidden;
+
+  /* Tickets térmicos de 80 mm (caja y cocina), uno por página */
+  body:has(> .zona-impresion) > :not(.zona-impresion) {
+    display: none !important;
   }
-  .ticket,
-  .ticket *,
-  .constancia,
-  .constancia * {
-    visibility: visible;
+  .zona-impresion {
+    display: block;
   }
   .ticket {
     page: ticket;
-    position: absolute;
-    left: 0;
-    top: 0;
     width: 80mm;
+    break-after: page;
+  }
+
+  /* Documentos A4 dentro de la app (constancia del Libro de Reclamaciones, reportes) */
+  body:not(:has(> .zona-impresion)) * {
+    visibility: hidden;
+  }
+  body:not(:has(> .zona-impresion)) .constancia,
+  body:not(:has(> .zona-impresion)) .constancia * {
+    visibility: visible;
   }
   .constancia {
     position: absolute;

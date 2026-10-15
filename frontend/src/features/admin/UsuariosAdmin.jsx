@@ -21,7 +21,7 @@ function ClaveTemporal({ datos, onCerrar }) {
         Clave temporal de <strong>{datos.usuario.nombres}</strong> ({datos.usuario.email}):
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <code className="rounded-md bg-white px-3 py-1.5 font-mono text-lg tracking-wider">{datos.claveTemporal}</code>
+        <code className="rounded-sm bg-white px-3 py-1.5 font-mono text-lg tracking-wider">{datos.claveTemporal}</code>
         <Boton
           tamano="sm"
           onClick={() => {
@@ -72,8 +72,8 @@ function FormularioAlta({ onCreado, onCancelar }) {
   }
 
   return (
-    <Tarjeta className="border-choclo-200">
-      <h2 className="text-lg font-semibold">Nuevo usuario del personal</h2>
+    <Tarjeta className="border-ink">
+      <h2 className="text-xl">Nuevo usuario del personal</h2>
       <form onSubmit={enviar} className="mt-4 grid gap-4 sm:grid-cols-2" noValidate>
         <Campo etiqueta="Nombres" error={errores.nombres}>
           <input value={form.nombres} onChange={(e) => poner('nombres', e.target.value)} className={claseInput} placeholder="Rosa Mamani" />
@@ -130,7 +130,7 @@ function FilaUsuario({ u, esYo, onActualizado, onClave, onError }) {
   }
 
   return (
-    <li className={`flex flex-wrap items-center gap-3 px-4 py-3 ${u.activo ? '' : 'bg-stone-50 text-stone-500'}`}>
+    <li className={`flex flex-wrap items-center gap-3 px-4 py-3 ${u.activo ? '' : 'bg-mist text-stone-500'}`}>
       <div className="min-w-56 flex-1">
         <p className="font-medium">
           {u.nombres} {esYo && <span className="text-xs text-stone-500">(tú)</span>}
@@ -222,7 +222,7 @@ export default function UsuariosAdmin() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Usuarios del personal</h1>
+          <h1 className="text-4xl">Usuarios del personal</h1>
           {datos && <p className="text-sm text-stone-600">{datos.totalClientes} cliente(s) registrados en la web</p>}
         </div>
         {!creando && (

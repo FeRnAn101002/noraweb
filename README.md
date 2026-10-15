@@ -176,6 +176,24 @@ Pendientes fuera del sistema, a cargo del negocio:
 - **Impresión automática** en la laptop de cocina: activar "Imprimir automáticamente" y abrir Chrome con
   `--kiosk-printing` para que no aparezca el diálogo de impresión.
 
+## Caja y reportes (Sprint 4)
+
+| Ruta | Rol | Qué hace |
+|---|---|---|
+| `/caja/sesion` | Caja | Abrir con fondo inicial, ingresos/egresos con motivo, cierre con arqueo (efectivo contado contra esperado; si no cuadra exige observación) e impresión del cierre |
+| `/caja/cobrar` | Caja | Cuentas de mesa (primero las que pidieron la cuenta). Dividir todo junto, en partes iguales, por ítems o por monto; efectivo con vuelto, Yape o tarjeta; un comprobante por pago; precuenta. Al saldar, la mesa queda libre. |
+| `/caja/mostrador` | Caja | Venta para llevar: descuenta stock, cobra, imprime y manda la comanda a cocina; se entrega cuando cocina la marca lista |
+| `/caja/recojos` | Caja | Pedidos web de hoy; entrega solo con el código de recojo (o escaneando el QR en Chrome/Edge) |
+| `/admin/reportes` | Admin | Ventas por día y canal, métodos de pago, productos más vendidos y demanda promedio por día de la semana; descarga CSV para Excel e impresión a PDF |
+
+**Comprobantes:** mientras no se integre un proveedor de facturación electrónica (PSE/OSE), NoraWeb emite una
+**nota de venta interna** (serie `NV01`) con el desglose de IGV. Si el cliente pide boleta o factura, queda
+registrado en la nota y el comprobante electrónico se emite en el sistema de facturación vigente (RN12).
+
+**Impresión:** los tickets se imprimen con `window.print()` en formato de 80 mm, uno por página (por ejemplo, un
+comprobante por cada persona al dividir la cuenta). En la PC de caja conviene abrir Chrome con
+`--kiosk-printing` y dejar la ticketera como impresora predeterminada.
+
 ## Pantallas del Sprint 1
 
 | Ruta | Rol | Qué hace |
@@ -209,4 +227,4 @@ backend/src/
 | 2 | Registro de clientes, carrito con corte, pedidos anticipados con horario, reserva de 10 min, pago (simulador + Izipay), IPN, código de recojo con QR, correo, cancelación con devolución | ✅ (Izipay falta probar con credenciales sandbox) |
 | 2b | Libro de Reclamaciones virtual (plazo de 15 días hábiles con feriados), panel de respuesta, términos, privacidad, datos del negocio | ✅ (textos legales por revisar con la propietaria) |
 | 3 | Plano de mesas (unir, separar, mover, liberar), pedidos desde el celular del mozo con descuento de stock, anulaciones con motivo, tablero de cocina en tiempo real con sonido e impresión, aviso al mozo, pedidos web del día en cocina | ✅ |
-| 4 | Caja (apertura/cierre, división, mostrador), tickets, reportes | Pendiente |
+| 4 | Caja (apertura, movimientos, cierre con arqueo), cobro con división por ítems, partes iguales o monto, pago mixto con vuelto, nota de venta con IGV, venta para llevar, entrega de pedidos web con código o QR, tickets de 80 mm y reportes con exportación | ✅ |

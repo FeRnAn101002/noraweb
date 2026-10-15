@@ -147,7 +147,7 @@ export default function LibroReclamaciones() {
   return (
     <form onSubmit={enviar} className="mx-auto max-w-3xl space-y-5" noValidate>
       <div>
-        <h1 className="text-2xl font-semibold">Libro de Reclamaciones</h1>
+        <h1 className="text-4xl">Libro de Reclamaciones</h1>
         <p className="text-stone-600">Hoja de Reclamación virtual · {fechaLarga(hoyLima())}</p>
       </div>
       <Tarjeta>
@@ -159,7 +159,7 @@ export default function LibroReclamaciones() {
       </Tarjeta>
 
       <Tarjeta>
-        <h2 className="font-semibold">1. Identificación del consumidor reclamante</h2>
+        <h2 className="text-lg">1. Identificación del consumidor reclamante</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <Campo etiqueta="Nombres y apellidos" error={errores.nombres} className="sm:col-span-2">
             <input autoComplete="name" value={form.nombres} onChange={(e) => poner('nombres', e.target.value)} className={claseInput} />
@@ -197,7 +197,7 @@ export default function LibroReclamaciones() {
       </Tarjeta>
 
       <Tarjeta>
-        <h2 className="font-semibold">2. Identificación del bien contratado</h2>
+        <h2 className="text-lg">2. Identificación del bien contratado</h2>
         <div className="mt-3 flex gap-6 text-sm">
           {[
             ['PRODUCTO', 'Producto'],
@@ -223,14 +223,14 @@ export default function LibroReclamaciones() {
       </Tarjeta>
 
       <Tarjeta>
-        <h2 className="font-semibold">3. Detalle de la reclamación y pedido del consumidor</h2>
+        <h2 className="text-lg">3. Detalle de la reclamación y pedido del consumidor</h2>
         <fieldset className="mt-3 grid gap-2 sm:grid-cols-2">
           <legend className="sr-only">Tipo</legend>
           {[
             ['RECLAMO', 'Reclamo', 'Disconformidad relacionada con los productos o servicios.'],
             ['QUEJA', 'Queja', 'Disconformidad no relacionada con los productos o servicios, o malestar respecto a la atención al público.'],
           ].map(([v, t, d]) => (
-            <label key={v} className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${form.tipo === v ? 'border-choclo-600 bg-choclo-50' : 'border-stone-300'}`}>
+            <label key={v} className={`flex cursor-pointer gap-3 rounded-sm border p-3 ${form.tipo === v ? 'border-ink bg-porcelain' : 'border-stone-300'}`}>
               <input type="radio" className="mt-1" checked={form.tipo === v} onChange={() => poner('tipo', v)} />
               <span>
                 <span className="font-medium">{t}</span>

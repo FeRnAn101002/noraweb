@@ -34,7 +34,7 @@ function SimuladorPago({ codigo, onResultado }) {
   }
 
   return (
-    <div className="rounded-lg border border-dashed border-sky-300 bg-sky-50 p-4">
+    <div className="rounded-sm border border-dashed border-sky-300 bg-sky-50 p-4">
       <p className="font-medium text-sky-900">Modo de prueba: pasarela simulada</p>
       <p className="mt-1 text-sm text-sky-900">
         Aún no hay credenciales de Izipay configuradas. Simula el resultado para probar el flujo completo.
@@ -103,7 +103,7 @@ export default function Pagar() {
     <div className="mx-auto grid max-w-4xl gap-5 lg:grid-cols-[1fr_320px]">
       <div className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-2xl font-semibold">Pagar pedido {pedido.codigo}</h1>
+          <h1 className="text-4xl">Pagar pedido {pedido.codigo}</h1>
           {!vencido && (
             <span className={`rounded-full px-3 py-1 text-sm font-medium ${restante < 120000 ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900'}`} aria-live="polite">
               Separado por {minutos}:{String(segundos).padStart(2, '0')}
@@ -152,7 +152,7 @@ export default function Pagar() {
 
       <aside>
         <Tarjeta>
-          <h2 className="font-semibold">Tu pedido</h2>
+          <h2 className="text-lg">Tu pedido</h2>
           <p className="text-sm text-stone-600">Recojo: {fechaHoraLima(pedido.fechaRecojo)}</p>
           <ul className="mt-3 space-y-1 text-sm">
             {pedido.items.map((i, n) => (

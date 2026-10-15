@@ -28,6 +28,12 @@ import ReclamosAdmin from './features/admin/ReclamosAdmin';
 import NegocioAdmin from './features/admin/NegocioAdmin';
 import PlanoMesas from './features/salon/PlanoMesas';
 import PedidoSalon from './features/salon/PedidoSalon';
+import CajaLayout from './features/caja/CajaLayout';
+import CobrarMesas from './features/caja/CobrarMesas';
+import Mostrador from './features/caja/Mostrador';
+import Recojos from './features/caja/Recojos';
+import SesionCaja from './features/caja/SesionCaja';
+import Reportes from './features/admin/Reportes';
 
 const router = createBrowserRouter([
   {
@@ -64,7 +70,17 @@ const router = createBrowserRouter([
       {
         element: <RutaProtegida roles={['CAJERO']} />,
         children: [
-          { path: '/caja', element: <EnConstruccion titulo="Caja" sprint="Sprint 4" puntos={['Apertura y cierre con arqueo', 'Cobro con división por ítems, partes iguales o monto', 'Venta de mostrador y entrega de pedidos web', 'Precuenta, nota de venta y comprobantes']} /> },
+          {
+            path: '/caja',
+            element: <CajaLayout />,
+            children: [
+              { index: true, element: <Navigate to="/caja/cobrar" replace /> },
+              { path: 'cobrar', element: <CobrarMesas /> },
+              { path: 'mostrador', element: <Mostrador /> },
+              { path: 'recojos', element: <Recojos /> },
+              { path: 'sesion', element: <SesionCaja /> },
+            ],
+          },
         ],
       },
       {
@@ -74,13 +90,14 @@ const router = createBrowserRouter([
             path: '/admin',
             element: <AdminLayout />,
             children: [
-              { index: true, element: <Navigate to="/admin/productos" replace /> },
+              { index: true, element: <Navigate to="/admin/reportes" replace /> },
               { path: 'productos', element: <ProductosAdmin /> },
               { path: 'stock', element: <StockDelDia modo="admin" /> },
               { path: 'preventa', element: <PreventaAdmin /> },
               { path: 'usuarios', element: <UsuariosAdmin /> },
               { path: 'reclamos', element: <ReclamosAdmin /> },
               { path: 'negocio', element: <NegocioAdmin /> },
+              { path: 'reportes', element: <Reportes /> },
             ],
           },
         ],

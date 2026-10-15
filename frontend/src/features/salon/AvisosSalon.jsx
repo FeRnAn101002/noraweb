@@ -32,7 +32,7 @@ export default function AvisosSalon() {
         </Boton>
       )}
       {avisos.map((a) => (
-        <div key={a.clave} role="alert" className="flex items-center justify-between gap-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 p-3">
+        <div key={a.clave} role="alert" className="flex items-center justify-between gap-3 rounded-none border-2 border-emerald-500 bg-emerald-50 p-3">
           <Link to={`/mozo/pedido/${a.pedido}`} className="font-semibold text-emerald-900">
             Mesa {a.mesas?.join('+')}: comanda #{a.numero} lista para servir
           </Link>
