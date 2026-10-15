@@ -82,12 +82,26 @@ function cupoPreventa(clave, esFinDeSemana) {
 }
 
 const CONFIGURACION = {
+  // Razón social, RUC y dirección exacta los completa la propietaria en Administración → Negocio
   'negocio': {
     nombre: 'Pastel de Choclo y Humitas Nora',
+    razonSocial: '',
+    ruc: '',
     direccion: 'Pachía, Tacna',
-    ruc: '20XXXXXXXXX',
     telefono: '',
+    email: 'contacto@noraweb.local',
+    emailReclamos: 'reclamos@noraweb.local',
     horario: { apertura: '10:00', cierre: '18:00' },
+  },
+  // Feriados nacionales (no cuentan en el plazo de 15 días hábiles del Libro de Reclamaciones).
+  // Verificar cada año con la publicación oficial en El Peruano.
+  'feriados': {
+    fechas: [
+      '2026-10-08', '2026-11-01', '2026-12-08', '2026-12-09', '2026-12-25',
+      '2027-01-01', '2027-03-25', '2027-03-26', '2027-05-01', '2027-06-07', '2027-06-29', '2027-07-23',
+      '2027-07-28', '2027-07-29', '2027-08-06', '2027-08-30', '2027-10-08', '2027-11-01', '2027-12-08',
+      '2027-12-09', '2027-12-25',
+    ],
   },
   'reglas.pedidos': {
     horaLimiteMismoDia: '16:00', // RN03

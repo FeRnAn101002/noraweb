@@ -136,9 +136,14 @@ export default function PedidoDetalle() {
         </Tarjeta>
       )}
 
-      <Link to="/pedidos" className="inline-block text-sm text-choclo-700">
-        ← Mis pedidos
-      </Link>
+      <div className="flex flex-wrap justify-between gap-2 text-sm">
+        <Link to="/pedidos" className="text-choclo-700">
+          ← Mis pedidos
+        </Link>
+        <Link to={`/libro-reclamaciones?pedido=${pedido.codigo}`} className="text-stone-500 hover:text-stone-800">
+          ¿Algo salió mal? Libro de Reclamaciones
+        </Link>
+      </div>
     </div>
   );
 }

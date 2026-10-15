@@ -75,7 +75,17 @@ export default function Layout() {
       <footer className="border-t border-stone-200 bg-white text-xs text-stone-500">
         <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-4">
           <span>Pachía, Tacna · Precios incluyen IGV</span>
-          <Link to="/libro-reclamaciones" className="hover:text-stone-800">Libro de Reclamaciones</Link>
+          <Link
+            to="/libro-reclamaciones"
+            className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 px-2 py-1 font-medium text-stone-700 hover:bg-stone-100"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" strokeLinejoin="round" />
+              <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" strokeLinejoin="round" />
+              <path d="M8 7h8M8 10.5h6" strokeLinecap="round" />
+            </svg>
+            Libro de Reclamaciones
+          </Link>
           <Link to="/terminos" className="hover:text-stone-800">Términos y condiciones</Link>
           <Link to="/privacidad" className="hover:text-stone-800">Política de privacidad</Link>
         </div>

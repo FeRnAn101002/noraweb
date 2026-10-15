@@ -138,6 +138,26 @@ Para usar **Izipay sandbox**:
    del navegador, que se valida con la clave HMAC.
 4. Probar con las tarjetas de prueba de la documentación de Izipay.
 
+## Libro de Reclamaciones y textos legales (Sprint 2b)
+
+- `/libro-reclamaciones`: Hoja de Reclamación virtual con datos del proveedor, del consumidor (y apoderado si es
+  menor), bien contratado, reclamo o queja, pedido y medio de respuesta. Genera un correlativo `R-AAAA-NNNNNN`,
+  calcula la fecha límite (**15 días hábiles**, sin fines de semana ni feriados) y envía copia inmediata al
+  consumidor y aviso al negocio. Se puede imprimir la constancia.
+- `/admin/reclamos`: pendientes ordenados por vencimiento, con alerta de días hábiles restantes; la respuesta se
+  envía por correo o queda registrada para enviarla por carta.
+- `/admin/negocio`: razón social, RUC, dirección y correos (se muestran en la hoja, términos y privacidad) y la
+  lista de feriados.
+- `/terminos` y `/privacidad`: redactados a partir de las reglas de negocio del SRS (RN03–RN12), la Ley 29571 y la
+  Ley 29733. **Deben revisarlos la propietaria (y de ser posible un abogado) antes del piloto.**
+
+Pendientes fuera del sistema, a cargo del negocio:
+
+1. Completar razón social y RUC en *Administración → Negocio*.
+2. Inscribir el banco de datos de clientes en el Registro Nacional de Protección de Datos Personales.
+3. Verificar cada año los feriados con la publicación oficial en El Peruano.
+4. No borrar reclamos en producción: el correlativo debe ser continuo y se conservan al menos dos años.
+
 ## Pantallas del Sprint 1
 
 | Ruta | Rol | Qué hace |
@@ -169,6 +189,6 @@ backend/src/
 | Base | Repositorio, BD, seed, catálogo con disponibilidad, login con contraseña y PIN | ✅ |
 | 1 | Stock del día (cocina), ajustes con motivo, cupos de preventa, productos y categorías con fotos, usuarios con clave temporal y PIN | ✅ |
 | 2 | Registro de clientes, carrito con corte, pedidos anticipados con horario, reserva de 10 min, pago (simulador + Izipay), IPN, código de recojo con QR, correo, cancelación con devolución | ✅ (Izipay falta probar con credenciales sandbox) |
-| 2b | Libro de reclamaciones, términos y condiciones, política de privacidad | Pendiente |
+| 2b | Libro de Reclamaciones virtual (plazo de 15 días hábiles con feriados), panel de respuesta, términos, privacidad, datos del negocio | ✅ (textos legales por revisar con la propietaria) |
 | 3 | Mesas, pedidos en salón, pantalla de cocina | Pendiente |
 | 4 | Caja (apertura/cierre, división, mostrador), tickets, reportes | Pendiente |

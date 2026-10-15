@@ -22,6 +22,10 @@ import Checkout from './pages/Checkout';
 import Pagar from './pages/Pagar';
 import MisPedidos from './pages/MisPedidos';
 import PedidoDetalle from './pages/PedidoDetalle';
+import LibroReclamaciones from './pages/LibroReclamaciones';
+import { Privacidad, Terminos } from './pages/Legal';
+import ReclamosAdmin from './features/admin/ReclamosAdmin';
+import NegocioAdmin from './features/admin/NegocioAdmin';
 
 const router = createBrowserRouter([
   {
@@ -40,12 +44,9 @@ const router = createBrowserRouter([
           { path: '/pedidos/:codigo', element: <PedidoDetalle /> },
         ],
       },
-      {
-        path: '/libro-reclamaciones',
-        element: <EnConstruccion titulo="Libro de Reclamaciones" sprint="Sprint 2" puntos={['Formulario según D.S. 011-2011-PCM', 'Código de reclamo y copia por correo']} />,
-      },
-      { path: '/terminos', element: <EnConstruccion titulo="Términos y condiciones" sprint="Sprint 2" /> },
-      { path: '/privacidad', element: <EnConstruccion titulo="Política de privacidad" sprint="Sprint 2" /> },
+      { path: '/libro-reclamaciones', element: <LibroReclamaciones /> },
+      { path: '/terminos', element: <Terminos /> },
+      { path: '/privacidad', element: <Privacidad /> },
       {
         element: <RutaProtegida roles={['MOZO']} />,
         children: [
@@ -75,6 +76,8 @@ const router = createBrowserRouter([
               { path: 'stock', element: <StockDelDia modo="admin" /> },
               { path: 'preventa', element: <PreventaAdmin /> },
               { path: 'usuarios', element: <UsuariosAdmin /> },
+              { path: 'reclamos', element: <ReclamosAdmin /> },
+              { path: 'negocio', element: <NegocioAdmin /> },
             ],
           },
         ],

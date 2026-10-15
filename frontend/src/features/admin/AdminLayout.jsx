@@ -5,6 +5,8 @@ const SECCIONES = [
   { to: '/admin/stock', texto: 'Stock del día' },
   { to: '/admin/preventa', texto: 'Preventa web' },
   { to: '/admin/usuarios', texto: 'Usuarios' },
+  { to: '/admin/reclamos', texto: 'Reclamos' },
+  { to: '/admin/negocio', texto: 'Negocio' },
 ];
 
 export default function AdminLayout() {

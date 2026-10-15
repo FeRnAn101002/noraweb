@@ -14,9 +14,14 @@ body {
   @apply bg-stone-50 text-stone-900 antialiased;
 }
 
-/* Tickets térmicos de 80 mm: se usa con window.print() desde caja y cocina */
+/* Impresión con window.print():
+   - .ticket: tickets térmicos de 80 mm (caja y cocina)
+   - .constancia: documentos en A4 (constancia del Libro de Reclamaciones) */
 @media print {
   @page {
+    margin: 12mm;
+  }
+  @page ticket {
     size: 80mm auto;
     margin: 0;
   }
@@ -24,13 +29,22 @@ body {
     visibility: hidden;
   }
   .ticket,
-  .ticket * {
+  .ticket *,
+  .constancia,
+  .constancia * {
     visibility: visible;
   }
   .ticket {
+    page: ticket;
     position: absolute;
     left: 0;
     top: 0;
     width: 80mm;
+  }
+  .constancia {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
   }
 }

@@ -2,6 +2,7 @@ const { Router } = require('express');
 const { z } = require('zod');
 const { validar } = require('../../middlewares/validar');
 const { autenticar } = require('../../middlewares/auth');
+const { limitarPorIp } = require('../../middlewares/limitador');
 const servicio = require('./auth.service');
 
 const router = Router();
@@ -24,7 +25,7 @@ const esquemaPin = z.object({
   pin: z.string().regex(/^\d{4,6}$/, 'PIN de 4 a 6 dígitos'),
 });
 
-router.post('/registro', validar(esquemaRegistro), async (req, res) => {
+router.post('/registro', limitarPorIp({ maximo: 10, ventanaMs: 60 * 60_000 }), validar(esquemaRegistro), async (req, res) => {
   res.status(201).json(await servicio.registrarCliente(req.body));
 });
 
