@@ -1,13 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import './index.css';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
 import RutaProtegida from './components/RutaProtegida';
 import Catalogo from './pages/Catalogo';
 import Ingresar from './pages/Ingresar';
+import CambiarClave from './pages/CambiarClave';
+import Cocina from './pages/Cocina';
 import EnConstruccion from './pages/EnConstruccion';
+import AdminLayout from './features/admin/AdminLayout';
+import ProductosAdmin from './features/admin/ProductosAdmin';
+import PreventaAdmin from './features/admin/PreventaAdmin';
+import UsuariosAdmin from './features/admin/UsuariosAdmin';
+import StockDelDia from './features/stock/StockDelDia';
 
 const router = createBrowserRouter([
   {
@@ -27,11 +34,10 @@ const router = createBrowserRouter([
           { path: '/mozo', element: <EnConstruccion titulo="Salón" sprint="Sprint 3" puntos={['Plano de mesas por estado', 'Unir y liberar mesas', 'Pedido rápido con corte y notas', 'Aviso cuando cocina marca "Listo"']} /> },
         ],
       },
+      { path: '/cambiar-clave', element: <CambiarClave /> },
       {
         element: <RutaProtegida roles={['COCINA']} />,
-        children: [
-          { path: '/cocina', element: <EnConstruccion titulo="Cocina" sprint="Sprint 1 y 3" puntos={['Stock del día (Sprint 1)', 'Tablero de comandas: nuevas, en preparación, listas', 'Aviso sonoro e impresión de comanda']} /> },
-        ],
+        children: [{ path: '/cocina', element: <Cocina /> }],
       },
       {
         element: <RutaProtegida roles={['CAJERO']} />,
@@ -42,7 +48,17 @@ const router = createBrowserRouter([
       {
         element: <RutaProtegida roles={[]} />,
         children: [
-          { path: '/admin', element: <EnConstruccion titulo="Administración" sprint="Sprint 1 y 4" puntos={['Productos, categorías y precios', 'Usuarios y roles', 'Cupos de preventa y configuración', 'Reportes y auditoría']} /> },
+          {
+            path: '/admin',
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <Navigate to="/admin/productos" replace /> },
+              { path: 'productos', element: <ProductosAdmin /> },
+              { path: 'stock', element: <StockDelDia modo="admin" /> },
+              { path: 'preventa', element: <PreventaAdmin /> },
+              { path: 'usuarios', element: <UsuariosAdmin /> },
+            ],
+          },
         ],
       },
       { path: '*', element: <EnConstruccion titulo="Página no encontrada" sprint="404" /> },

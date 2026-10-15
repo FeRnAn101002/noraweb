@@ -1,0 +1,31 @@
+import { NavLink, Outlet } from 'react-router';
+
+const SECCIONES = [
+  { to: '/admin/productos', texto: 'Productos' },
+  { to: '/admin/stock', texto: 'Stock del día' },
+  { to: '/admin/preventa', texto: 'Preventa web' },
+  { to: '/admin/usuarios', texto: 'Usuarios' },
+];
+
+export default function AdminLayout() {
+  return (
+    <div className="space-y-5">
+      <nav className="-mx-1 flex gap-1 overflow-x-auto border-b border-stone-200 pb-px" aria-label="Secciones de administración">
+        {SECCIONES.map((s) => (
+          <NavLink
+            key={s.to}
+            to={s.to}
+            className={({ isActive }) =>
+              `-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap ${
+                isActive ? 'border-choclo-600 font-medium text-choclo-900' : 'border-transparent text-stone-600 hover:text-stone-900'
+              }`
+            }
+          >
+            {s.texto}
+          </NavLink>
+        ))}
+      </nav>
+      <Outlet />
+    </div>
+  );
+}

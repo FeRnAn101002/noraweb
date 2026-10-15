@@ -99,6 +99,21 @@ npm test   # requiere los contenedores levantados y la BD sembrada
 
 - `backend/tests/disponibilidad.test.js`: reglas de stock (unitarias, sin BD).
 - `backend/tests/api.test.js`: salud, catálogo y autenticación (integración con MySQL).
+- `backend/tests/sprint1.test.js`: stock del día (RN01, ajustes, sobreventa concurrente), preventa, productos e imágenes, usuarios.
+  Crea sus propios datos y los borra al terminar.
+
+## Pantallas del Sprint 1
+
+| Ruta | Rol | Qué hace |
+|---|---|---|
+| `/cocina` | Cocina | Registra la producción del día una sola vez (±1 y ±12 por fuente) y ve la disponibilidad en vivo |
+| `/admin/productos` | Admin | Productos, precios, fotos, fuentes enteras como porciones de otro producto, categorías |
+| `/admin/stock` | Admin | Lo mismo que cocina, más ajustes con motivo y conteo de bebidas |
+| `/admin/preventa` | Admin | Cupo de venta web por producto para los próximos 7 días |
+| `/admin/usuarios` | Admin | Alta con clave temporal, roles, PIN, restablecer clave, desactivar |
+| `/cambiar-clave` | Personal | Obligatorio al ingresar con clave temporal |
+
+Todos los cambios de stock, precios y usuarios quedan en la tabla `auditoria`.
 
 ## Estructura del backend
 
@@ -116,7 +131,7 @@ backend/src/
 | Sprint | Alcance | Estado |
 |---|---|---|
 | Base | Repositorio, BD, seed, catálogo con disponibilidad, login con contraseña y PIN | ✅ |
-| 1 | Stock del día, productos, usuarios | Pendiente |
+| 1 | Stock del día (cocina), ajustes con motivo, cupos de preventa, productos y categorías con fotos, usuarios con clave temporal y PIN | ✅ |
 | 2 | Carrito, pedidos anticipados, pago Izipay (sandbox), libro de reclamaciones | Pendiente |
 | 3 | Mesas, pedidos en salón, pantalla de cocina | Pendiente |
 | 4 | Caja (apertura/cierre, división, mostrador), tickets, reportes | Pendiente |

@@ -29,7 +29,8 @@ export default function Ingresar() {
         modo === 'password'
           ? await iniciarSesion('/auth/login', { email: form.email, password: form.password })
           : await iniciarSesion('/auth/login-pin', { email: form.email, pin: form.pin });
-      navigate(location.state?.desde ?? INICIO_POR_ROL[usuario.rol], { replace: true });
+      if (usuario.debeCambiarClave) navigate('/cambiar-clave', { replace: true });
+      else navigate(location.state?.desde ?? INICIO_POR_ROL[usuario.rol], { replace: true });
     } catch (err) {
       setError(mensajeError(err));
     } finally {

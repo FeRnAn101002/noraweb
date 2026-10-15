@@ -40,4 +40,18 @@ router.get('/me', autenticar, async (req, res) => {
   res.json(await servicio.perfil(req.usuario.id));
 });
 
+const esquemaCambioClave = z.object({
+  actual: z.string().min(1, 'Ingresa tu clave actual'),
+  nueva: z
+    .string()
+    .min(8, 'Mínimo 8 caracteres')
+    .max(72)
+    .regex(/[A-Za-z]/, 'Debe tener al menos una letra')
+    .regex(/\d/, 'Debe tener al menos un número'),
+});
+
+router.post('/cambiar-clave', autenticar, validar(esquemaCambioClave), async (req, res) => {
+  res.json(await servicio.cambiarClave(req.usuario.id, req.body));
+});
+
 module.exports = router;

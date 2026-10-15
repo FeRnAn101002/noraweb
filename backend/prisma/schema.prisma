@@ -30,6 +30,7 @@ model Usuario {
   pinHash           String?   @map("pin_hash") @db.VarChar(100) // ingreso rápido del personal en el local
   rol               Rol       @default(CLIENTE)
   activo            Boolean   @default(true)
+  debeCambiarClave  Boolean   @default(false) @map("debe_cambiar_clave") // CU14: clave temporal
   consentimientoAt  DateTime? @map("consentimiento_at") // Ley 29733
   intentosFallidos  Int       @default(0) @map("intentos_fallidos")
   bloqueadoHasta    DateTime? @map("bloqueado_hasta")

@@ -7,7 +7,14 @@ const MAX_INTENTOS = 5;
 const MINUTOS_BLOQUEO = 15;
 
 function usuarioPublico(u) {
-  return { id: u.id, nombres: u.nombres, email: u.email, celular: u.celular, rol: u.rol };
+  return {
+    id: u.id,
+    nombres: u.nombres,
+    email: u.email,
+    celular: u.celular,
+    rol: u.rol,
+    debeCambiarClave: u.debeCambiarClave,
+  };
 }
 
 async function registrarCliente({ nombres, email, celular, password }) {
@@ -72,4 +79,18 @@ async function perfil(id) {
   return usuarioPublico(usuario);
 }
 
-module.exports = { registrarCliente, login, loginPin, perfil };
+async function cambiarClave(id, { actual, nueva }) {
+  const usuario = await prisma.usuario.findUnique({ where: { id } });
+  if (!usuario || !(await bcrypt.compare(actual, usuario.passwordHash))) {
+    throw new ErrorHttp(400, 'Tu clave actual no es correcta');
+  }
+  if (actual === nueva) throw new ErrorHttp(400, 'La nueva clave debe ser distinta de la actual');
+
+  const actualizado = await prisma.usuario.update({
+    where: { id },
+    data: { passwordHash: await bcrypt.hash(nueva, 10), debeCambiarClave: false },
+  });
+  return { token: firmarToken(actualizado), usuario: usuarioPublico(actualizado) };
+}
+
+module.exports = { registrarCliente, login, loginPin, perfil, cambiarClave, usuarioPublico };
