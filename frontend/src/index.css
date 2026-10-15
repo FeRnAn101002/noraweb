@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --color-choclo-50: #fffbeb;
+  --color-choclo-100: #fef3c7;
+  --color-choclo-200: #fde68a;
+  --color-choclo-500: #f59e0b;
+  --color-choclo-600: #d97706;
+  --color-choclo-700: #b45309;
+  --color-choclo-900: #78350f;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900 antialiased;
+}
+
+/* Tickets térmicos de 80 mm: se usa con window.print() desde caja y cocina */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .ticket,
+  .ticket * {
+    visibility: visible;
+  }
+  .ticket {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+  }
+}

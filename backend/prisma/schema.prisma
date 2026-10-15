@@ -1,0 +1,446 @@
+// Modelo de datos de NoraWeb.
+// Amplía las 11 tablas del SAD v1.0 con caja, pagos múltiples, comprobantes,
+// preventa, auditoría, configuración, libro de reclamaciones y log de la pasarela.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Seguridad ─────────────
+
+enum Rol {
+  CLIENTE
+  MOZO
+  CAJERO
+  COCINA
+  ADMIN
+}
+
+model Usuario {
+  id                Int       @id @default(autoincrement())
+  nombres           String    @db.VarChar(120)
+  email             String    @unique @db.VarChar(160)
+  celular           String?   @db.VarChar(20)
+  passwordHash      String    @map("password_hash") @db.VarChar(100)
+  pinHash           String?   @map("pin_hash") @db.VarChar(100) // ingreso rápido del personal en el local
+  rol               Rol       @default(CLIENTE)
+  activo            Boolean   @default(true)
+  consentimientoAt  DateTime? @map("consentimiento_at") // Ley 29733
+  intentosFallidos  Int       @default(0) @map("intentos_fallidos")
+  bloqueadoHasta    DateTime? @map("bloqueado_hasta")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  pedidosCliente Pedido[]     @relation("PedidoCliente")
+  pedidosMozo    Pedido[]     @relation("PedidoMozo")
+  pagos          Pago[]
+  sesionesCaja   SesionCaja[]
+  auditorias     Auditoria[]
+
+  @@map("usuario")
+}
+
+// ───────────── Catálogo e inventario ─────────────
+
+model Categoria {
+  id        Int        @id @default(autoincrement())
+  nombre    String     @unique @db.VarChar(80)
+  orden     Int        @default(0)
+  activo    Boolean    @default(true)
+  productos Producto[]
+
+  @@map("categoria")
+}
+
+enum TipoStock {
+  DIARIO   // se produce cada día (pasteles, humitas)
+  CONTINUO // inventario que se arrastra (bebidas)
+}
+
+model Producto {
+  id                 Int       @id @default(autoincrement())
+  categoriaId        Int       @map("categoria_id")
+  nombre             String    @db.VarChar(120)
+  descripcion        String?   @db.VarChar(500)
+  precio             Decimal   @db.Decimal(8, 2) // incluye IGV
+  imagenUrl          String?   @map("imagen_url") @db.VarChar(255)
+  tipoStock          TipoStock @default(DIARIO) @map("tipo_stock")
+  admiteCorte        Boolean   @default(false) @map("admite_corte")
+  // Una fuente entera descuenta N porciones del producto base (p. ej. 12 porciones de pastel dulce)
+  productoBaseId     Int?      @map("producto_base_id")
+  porcionesPorUnidad Int       @default(1) @map("porciones_por_unidad")
+  anticipacionDias   Int       @default(0) @map("anticipacion_dias") // RN03: fuentes enteras = 1 día
+  stockActual        Int?      @map("stock_actual") // solo para TipoStock.CONTINUO
+  orden              Int       @default(0)
+  activo             Boolean   @default(true)
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  categoria     Categoria     @relation(fields: [categoriaId], references: [id])
+  productoBase  Producto?     @relation("ProductoBase", fields: [productoBaseId], references: [id])
+  derivados     Producto[]    @relation("ProductoBase")
+  stockDiario   StockDiario[]
+  pedidoItems   PedidoItem[]
+
+  @@map("producto")
+}
+
+// Una fila por producto y día. Puede crearse con días de anticipación (cupo de preventa web)
+// y se completa con la producción real cuando cocina la registra (RN01).
+model StockDiario {
+  id           Int      @id @default(autoincrement())
+  productoId   Int      @map("producto_id")
+  fecha        DateTime @db.Date
+  produccion   Int?     // null hasta que cocina registra lo producido
+  cupoPreventa Int      @default(0) @map("cupo_preventa") // máximo vendible por web antes de producir
+  vendido      Int      @default(0)
+  reservado    Int      @default(0) // RN06: reservado durante el pago (10 min)
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  producto Producto @relation(fields: [productoId], references: [id])
+
+  @@unique([productoId, fecha])
+  @@map("stock_diario")
+}
+
+// ───────────── Salón ─────────────
+
+model Mesa {
+  id        Int          @id @default(autoincrement())
+  numero    Int          @unique
+  capacidad Int          @default(4)
+  zona      String?      @db.VarChar(40)
+  activo    Boolean      @default(true)
+  pedidos   PedidoMesa[]
+
+  @@map("mesa")
+}
+
+// ───────────── Pedidos ─────────────
+
+enum Canal {
+  WEB       // pedido anticipado con pago en línea
+  SALON     // mesa atendida por mozo
+  MOSTRADOR // para llevar en caja
+}
+
+enum EstadoPedido {
+  PENDIENTE_PAGO // web: esperando a la pasarela
+  ABIERTO        // salón/mostrador: aún se agregan ítems
+  CONFIRMADO     // web pagado o cuenta enviada a cocina
+  LISTO
+  ENTREGADO
+  PAGADO         // salón/mostrador cobrado
+  CANCELADO
+}
+
+enum Corte {
+  BORDE
+  CENTRO
+  ESQUINA
+  MAS_DORADO
+}
+
+model Pedido {
+  id               Int          @id @default(autoincrement())
+  codigo           String       @unique @db.VarChar(12) // visible para el cliente
+  canal            Canal
+  estado           EstadoPedido
+  clienteId        Int?         @map("cliente_id")
+  mozoId           Int?         @map("mozo_id")
+  fechaRecojo      DateTime?    @map("fecha_recojo")
+  codigoRecojo     String?      @unique @map("codigo_recojo") @db.VarChar(8)
+  reservaExpiraAt  DateTime?    @map("reserva_expira_at")
+  total            Decimal      @default(0) @db.Decimal(10, 2)
+  nota             String?      @db.VarChar(255)
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+  cerradoAt        DateTime?    @map("cerrado_at")
+
+  cliente      Usuario?      @relation("PedidoCliente", fields: [clienteId], references: [id])
+  mozo         Usuario?      @relation("PedidoMozo", fields: [mozoId], references: [id])
+  mesas        PedidoMesa[]
+  items        PedidoItem[]
+  comandas     Comanda[]
+  pagos        Pago[]
+  comprobantes Comprobante[]
+
+  @@index([canal, estado])
+  @@index([fechaRecojo])
+  @@map("pedido")
+}
+
+// Unión de mesas (RN11): un pedido puede ocupar varias mesas
+model PedidoMesa {
+  pedidoId Int @map("pedido_id")
+  mesaId   Int @map("mesa_id")
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  mesa   Mesa   @relation(fields: [mesaId], references: [id])
+
+  @@id([pedidoId, mesaId])
+  @@map("pedido_mesa")
+}
+
+model PedidoItem {
+  id             Int      @id @default(autoincrement())
+  pedidoId       Int      @map("pedido_id")
+  productoId     Int      @map("producto_id")
+  comandaId      Int?     @map("comanda_id")
+  cantidad       Int
+  precioUnitario Decimal  @map("precio_unitario") @db.Decimal(8, 2)
+  corte          Corte?
+  nota           String?  @db.VarChar(160)
+  anulado        Boolean  @default(false)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  pedido    Pedido     @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  producto  Producto   @relation(fields: [productoId], references: [id])
+  comanda   Comanda?   @relation(fields: [comandaId], references: [id])
+  pagoItems PagoItem[]
+
+  @@map("pedido_item")
+}
+
+enum EstadoComanda {
+  NUEVA
+  EN_PREPARACION
+  LISTA
+  ENTREGADA
+}
+
+// Cada envío a cocina (un pedido de salón puede tener varias rondas)
+model Comanda {
+  id        Int           @id @default(autoincrement())
+  pedidoId  Int           @map("pedido_id")
+  numero    Int           // correlativo del día
+  estado    EstadoComanda @default(NUEVA)
+  impresaAt DateTime?     @map("impresa_at")
+  listaAt   DateTime?     @map("lista_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  pedido Pedido       @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  items  PedidoItem[]
+
+  @@index([estado])
+  @@map("comanda")
+}
+
+// ───────────── Caja y pagos ─────────────
+
+model SesionCaja {
+  id              Int       @id @default(autoincrement())
+  cajeroId        Int       @map("cajero_id")
+  montoInicial    Decimal   @map("monto_inicial") @db.Decimal(10, 2)
+  efectivoSistema Decimal?  @map("efectivo_sistema") @db.Decimal(10, 2)
+  efectivoContado Decimal?  @map("efectivo_contado") @db.Decimal(10, 2)
+  diferencia      Decimal?  @db.Decimal(10, 2)
+  observacion     String?   @db.VarChar(255)
+  abiertaAt       DateTime  @default(now()) @map("abierta_at")
+  cerradaAt       DateTime? @map("cerrada_at")
+
+  cajero      Usuario         @relation(fields: [cajeroId], references: [id])
+  pagos       Pago[]
+  movimientos MovimientoCaja[]
+
+  @@map("sesion_caja")
+}
+
+enum TipoMovimiento {
+  INGRESO
+  EGRESO
+}
+
+model MovimientoCaja {
+  id           Int            @id @default(autoincrement())
+  sesionCajaId Int            @map("sesion_caja_id")
+  tipo         TipoMovimiento
+  monto        Decimal        @db.Decimal(10, 2)
+  motivo       String         @db.VarChar(160)
+  createdAt    DateTime       @default(now()) @map("created_at")
+
+  sesionCaja SesionCaja @relation(fields: [sesionCajaId], references: [id])
+
+  @@map("movimiento_caja")
+}
+
+enum MetodoPago {
+  EFECTIVO
+  YAPE      // Yape al número del negocio (confirmación manual)
+  TARJETA   // POS físico
+  PASARELA  // Izipay (web)
+}
+
+enum EstadoPago {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+  REEMBOLSADO
+}
+
+model Pago {
+  id             Int        @id @default(autoincrement())
+  pedidoId       Int        @map("pedido_id")
+  sesionCajaId   Int?       @map("sesion_caja_id")
+  usuarioId      Int?       @map("usuario_id") // quién registró el cobro
+  metodo         MetodoPago
+  estado         EstadoPago @default(PENDIENTE)
+  monto          Decimal    @db.Decimal(10, 2)
+  recibido       Decimal?   @db.Decimal(10, 2) // efectivo entregado por el cliente
+  vuelto         Decimal?   @db.Decimal(10, 2)
+  etiqueta       String?    @db.VarChar(40) // "Persona 2" al dividir la cuenta
+  referencia     String?    @db.VarChar(80) // n.° de operación Yape / POS / pasarela
+  createdAt      DateTime   @default(now()) @map("created_at")
+
+  pedido      Pedido        @relation(fields: [pedidoId], references: [id])
+  sesionCaja  SesionCaja?   @relation(fields: [sesionCajaId], references: [id])
+  usuario     Usuario?      @relation(fields: [usuarioId], references: [id])
+  items       PagoItem[]
+  comprobante Comprobante?
+
+  @@map("pago")
+}
+
+// División por ítems: qué parte de cada ítem cubre cada pago
+model PagoItem {
+  pagoId       Int @map("pago_id")
+  pedidoItemId Int @map("pedido_item_id")
+  cantidad     Int
+
+  pago       Pago       @relation(fields: [pagoId], references: [id], onDelete: Cascade)
+  pedidoItem PedidoItem @relation(fields: [pedidoItemId], references: [id])
+
+  @@id([pagoId, pedidoItemId])
+  @@map("pago_item")
+}
+
+// Registro de notificaciones (IPN) de la pasarela: idempotencia y trazabilidad
+model EventoPasarela {
+  id            Int      @id @default(autoincrement())
+  proveedor     String   @db.VarChar(30)
+  transaccionId String   @map("transaccion_id") @db.VarChar(80)
+  firmaValida   Boolean  @map("firma_valida")
+  procesado     Boolean  @default(false)
+  payload       Json
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@unique([proveedor, transaccionId])
+  @@map("evento_pasarela")
+}
+
+// ───────────── Comprobantes ─────────────
+
+enum TipoComprobante {
+  NOTA_VENTA   // documento interno (no tributario)
+  BOLETA
+  FACTURA
+  NOTA_CREDITO
+}
+
+enum TipoDocCliente {
+  NINGUNO
+  DNI
+  RUC
+  CE
+}
+
+enum EstadoSunat {
+  NO_APLICA
+  PENDIENTE
+  ACEPTADO
+  RECHAZADO
+}
+
+model SerieComprobante {
+  id          Int             @id @default(autoincrement())
+  tipo        TipoComprobante
+  serie       String          @unique @db.VarChar(4)
+  correlativo Int             @default(0)
+  activo      Boolean         @default(true)
+
+  @@map("serie_comprobante")
+}
+
+model Comprobante {
+  id             Int             @id @default(autoincrement())
+  pedidoId       Int             @map("pedido_id")
+  pagoId         Int?            @unique @map("pago_id")
+  tipo           TipoComprobante
+  serie          String          @db.VarChar(4)
+  numero         Int
+  docTipo        TipoDocCliente  @default(NINGUNO) @map("doc_tipo")
+  docNumero      String?         @map("doc_numero") @db.VarChar(15)
+  razonSocial    String?         @map("razon_social") @db.VarChar(200)
+  direccion      String?         @db.VarChar(200)
+  opGravada      Decimal         @map("op_gravada") @db.Decimal(10, 2)
+  igv            Decimal         @db.Decimal(10, 2)
+  total          Decimal         @db.Decimal(10, 2)
+  estadoSunat    EstadoSunat     @default(NO_APLICA) @map("estado_sunat")
+  externoId      String?         @map("externo_id") @db.VarChar(80) // id del PSE/OSE
+  comprobanteRefId Int?          @map("comprobante_ref_id") // nota de crédito → comprobante original
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id])
+  pago   Pago?  @relation(fields: [pagoId], references: [id])
+
+  @@unique([serie, numero])
+  @@map("comprobante")
+}
+
+// ───────────── Transversal ─────────────
+
+// Historial de cambios con usuario, fecha y motivo (RF12, RN10, ajustes de stock, anulaciones)
+model Auditoria {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int?     @map("usuario_id")
+  entidad   String   @db.VarChar(40)
+  entidadId Int      @map("entidad_id")
+  accion    String   @db.VarChar(40)
+  motivo    String?  @db.VarChar(255)
+  datos     Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([entidad, entidadId])
+  @@map("auditoria")
+}
+
+// Reglas de negocio configurables (horarios, anticipación, impresoras, etc.)
+model Configuracion {
+  clave     String   @id @db.VarChar(60)
+  valor     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("configuracion")
+}
+
+enum TipoReclamo {
+  RECLAMO
+  QUEJA
+}
+
+// Libro de Reclamaciones virtual (D.S. 011-2011-PCM)
+model Reclamo {
+  id          Int         @id @default(autoincrement())
+  codigo      String      @unique @db.VarChar(20)
+  tipo        TipoReclamo
+  nombres     String      @db.VarChar(160)
+  docTipo     TipoDocCliente @map("doc_tipo")
+  docNumero   String      @map("doc_numero") @db.VarChar(15)
+  email       String      @db.VarChar(160)
+  telefono    String?     @db.VarChar(20)
+  montoReclamado Decimal? @map("monto_reclamado") @db.Decimal(10, 2)
+  detalle     String      @db.Text
+  pedidoCliente String?   @map("pedido_cliente") @db.Text
+  respuesta   String?     @db.Text
+  respondidoAt DateTime?  @map("respondido_at")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  @@map("reclamo")
+}

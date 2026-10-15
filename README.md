@@ -1,0 +1,122 @@
+# NoraWeb
+
+Plataforma web de gestión integral con pedidos anticipados y pago en línea para **Pastel de Choclo y Humitas Nora** (Pachía, Tacna).
+Proyecto del curso Gestión de Proyectos de TI — UPT, 2026. Equipo CQV.
+
+| Carpeta | Contenido |
+|---|---|
+| `backend/` | API REST (Node.js 22+, Express 5, Prisma 6, MySQL 8) y Socket.IO |
+| `frontend/` | SPA (React 19, Vite 7, Tailwind CSS 4, React Router 7) |
+| `docker-compose.yml` | MySQL 8.4, Mailpit (correo de prueba) y Adminer (visor de BD) |
+| `docker/mysql/init/` | Script de permisos para el usuario de desarrollo |
+
+> **Importante:** el código vive fuera de Google Drive (`C:\dev\noraweb`). Drive no soporta bien
+> `node_modules` ni `.git`. El respaldo del código es GitHub (riesgo R10 del FD01).
+
+## Requisitos
+
+- Node.js 22 LTS o superior
+- Docker Desktop
+- Git
+
+## Puesta en marcha (primera vez)
+
+```bash
+# 1. Servicios (MySQL en el puerto 3307, Mailpit, Adminer)
+docker compose up -d
+
+# 2. Dependencias de la raíz, backend y frontend
+npm run instalar
+
+# 3. Variables de entorno del backend
+cp backend/.env.example backend/.env
+
+# 4. Crear las tablas y cargar los datos de ejemplo
+npm run db:migrate
+npm run db:seed
+
+# 5. Levantar API (4000) y frontend (5173)
+npm run dev
+```
+
+Abrir http://localhost:5173.
+
+### Uso diario
+
+```bash
+docker compose up -d   # si los contenedores están detenidos
+npm run dev
+```
+
+## Direcciones locales
+
+| Servicio | URL |
+|---|---|
+| Tienda / paneles | http://localhost:5173 |
+| API | http://localhost:4000/api/health |
+| Mailpit (correos enviados) | http://localhost:8025 |
+| Adminer (servidor `mysql`, usuario `noraweb`, clave `noraweb_dev`, BD `noraweb`) | http://localhost:8080 |
+| MySQL desde el host | `localhost:3307` |
+
+## Usuarios de prueba (solo entorno local)
+
+Clave para todos: `Nora2026!`. El personal también puede ingresar con PIN.
+
+| Rol | Correo | PIN | Pantalla |
+|---|---|---|---|
+| Administradora | admin@noraweb.local | 1111 | /admin |
+| Caja | caja@noraweb.local | 2222 | /caja |
+| Cocina | cocina@noraweb.local | 3333 | /cocina |
+| Mozo | mozo1@noraweb.local | 4444 | /mozo |
+| Mozo | mozo2@noraweb.local | 5555 | /mozo |
+| Cliente | cliente@noraweb.local | — | / |
+
+## Datos de ejemplo (`backend/prisma/seed.js`)
+
+- Productos y precios del FD01 (pastel dulce S/ 7.00, salado S/ 8.00, humita dulce S/ 3.50, humita salada S/ 4.50).
+- Bebidas y fuentes enteras con **precios de referencia que la propietaria debe confirmar**.
+- Stock de hoy registrado (la humita dulce aparece **Agotada** para probar la RN02) y cupos de preventa para los próximos 7 días.
+- 12 mesas, series de comprobantes (NV01, B002, F002, BC02) y reglas de negocio en `configuracion`.
+- Dos pedidos demo: uno web pagado y otro de las mesas 4+5 unidas con comanda en cocina.
+
+El seed se puede volver a ejecutar sin duplicar datos ni descuadrar el stock.
+
+## Probar en el local con celulares (misma red Wi-Fi)
+
+```bash
+npm run dev:lan
+```
+
+Vite mostrará una dirección `http://192.168.x.x:5173` para abrir desde los celulares.
+Sin HTTPS no funcionan la cámara (lector de QR) ni el aviso de pago de la pasarela; para eso usar
+**Cloudflare Tunnel** (`cloudflared tunnel --url http://localhost:5173`), que da una URL HTTPS pública gratuita.
+
+## Pruebas
+
+```bash
+npm test   # requiere los contenedores levantados y la BD sembrada
+```
+
+- `backend/tests/disponibilidad.test.js`: reglas de stock (unitarias, sin BD).
+- `backend/tests/api.test.js`: salud, catálogo y autenticación (integración con MySQL).
+
+## Estructura del backend
+
+```
+backend/src/
+  config/env.js          variables de entorno
+  lib/                   prisma, correo, fechas (hora de Lima), códigos, errores
+  middlewares/           JWT y roles, validación con zod, manejo de errores
+  modules/<módulo>/      rutas → servicio (reglas de negocio) → Prisma
+  sockets/               Socket.IO con salas por rol (salon, caja, cocina, admin)
+```
+
+## Estado
+
+| Sprint | Alcance | Estado |
+|---|---|---|
+| Base | Repositorio, BD, seed, catálogo con disponibilidad, login con contraseña y PIN | ✅ |
+| 1 | Stock del día, productos, usuarios | Pendiente |
+| 2 | Carrito, pedidos anticipados, pago Izipay (sandbox), libro de reclamaciones | Pendiente |
+| 3 | Mesas, pedidos en salón, pantalla de cocina | Pendiente |
+| 4 | Caja (apertura/cierre, división, mostrador), tickets, reportes | Pendiente |

@@ -1,0 +1,24 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const env = require('./config/env');
+const { noEncontrado, manejadorErrores } = require('./middlewares/errores');
+
+const app = express();
+
+app.disable('x-powered-by');
+app.set('trust proxy', 1); // detrás de Nginx en producción
+app.use(helmet());
+app.use(cors({ origin: env.corsOrigin }));
+app.use(express.json({ limit: '1mb' }));
+if (env.nodeEnv !== 'test') app.use(morgan(env.esDesarrollo ? 'dev' : 'combined'));
+
+app.use('/api', require('./modules/sistema/sistema.routes'));
+app.use('/api/auth', require('./modules/auth/auth.routes'));
+app.use('/api/catalogo', require('./modules/catalogo/catalogo.routes'));
+
+app.use(noEncontrado);
+app.use(manejadorErrores);
+
+module.exports = app;

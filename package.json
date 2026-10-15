@@ -1,0 +1,20 @@
+{
+  "name": "noraweb",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma web de gestión integral con pedidos anticipados y pago en línea para Pastel de Choclo Nora",
+  "scripts": {
+    "instalar": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "servicios": "docker compose up -d",
+    "servicios:parar": "docker compose stop",
+    "db:migrate": "npm run db:migrate --prefix backend",
+    "db:seed": "npm run db:seed --prefix backend",
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev:lan": "concurrently -k -n api,web -c yellow,cyan \"npm run dev --prefix backend\" \"npm run dev:lan --prefix frontend\"",
+    "test": "npm test --prefix backend",
+    "build": "npm run build --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}
