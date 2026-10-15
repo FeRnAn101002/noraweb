@@ -26,6 +26,8 @@ import LibroReclamaciones from './pages/LibroReclamaciones';
 import { Privacidad, Terminos } from './pages/Legal';
 import ReclamosAdmin from './features/admin/ReclamosAdmin';
 import NegocioAdmin from './features/admin/NegocioAdmin';
+import PlanoMesas from './features/salon/PlanoMesas';
+import PedidoSalon from './features/salon/PedidoSalon';
 
 const router = createBrowserRouter([
   {
@@ -48,9 +50,10 @@ const router = createBrowserRouter([
       { path: '/terminos', element: <Terminos /> },
       { path: '/privacidad', element: <Privacidad /> },
       {
-        element: <RutaProtegida roles={['MOZO']} />,
+        element: <RutaProtegida roles={['MOZO', 'CAJERO']} />,
         children: [
-          { path: '/mozo', element: <EnConstruccion titulo="Salón" sprint="Sprint 3" puntos={['Plano de mesas por estado', 'Unir y liberar mesas', 'Pedido rápido con corte y notas', 'Aviso cuando cocina marca "Listo"']} /> },
+          { path: '/mozo', element: <PlanoMesas /> },
+          { path: '/mozo/pedido/:codigo', element: <PedidoSalon /> },
         ],
       },
       { path: '/cambiar-clave', element: <CambiarClave /> },

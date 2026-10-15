@@ -158,6 +158,24 @@ Pendientes fuera del sistema, a cargo del negocio:
 3. Verificar cada año los feriados con la publicación oficial en El Peruano.
 4. No borrar reclamos en producción: el correlativo debe ser continuo y se conservan al menos dos años.
 
+## Salón y cocina (Sprint 3)
+
+| Ruta | Rol | Qué hace |
+|---|---|---|
+| `/mozo` | Mozo (y caja) | Plano de mesas por estado: libre, ocupada, platos listos, pidió la cuenta. "Unir mesas" abre varias juntas. |
+| `/mozo/pedido/:codigo` | Mozo | Productos con stock en vivo, ronda con corte y nota, "Enviar a cocina", anular o cambiar ítems con motivo, servir, pedir la cuenta, unir, separar o cambiar de mesa |
+| `/cocina` | Cocina | Tablero Nuevas → En preparación → Listas, con minutos de espera (rojo desde 15 min), corte resaltado, sonido e impresión del ticket de 80 mm |
+
+- Al enviar una ronda el stock se descuenta en la misma transacción; si no alcanza, no se envía nada.
+- Anular un ítem exige motivo y queda en `auditoria`. Si cocina aún no empezó la comanda, el producto vuelve al
+  stock; si ya la empezó, no (es merma). Un pedido pagado solo lo modifican caja o administración (RN10).
+- Dos mozos no pueden abrir la misma mesa a la vez: las mesas se bloquean dentro de la transacción.
+- Los pedidos web aparecen en cocina el día de recojo, ordenados para estar listos 30 min antes; al marcarse
+  "Lista" el pedido del cliente pasa a "Listo para recoger".
+- Las mesas con consumo se liberan al cobrar en caja (Sprint 4).
+- **Impresión automática** en la laptop de cocina: activar "Imprimir automáticamente" y abrir Chrome con
+  `--kiosk-printing` para que no aparezca el diálogo de impresión.
+
 ## Pantallas del Sprint 1
 
 | Ruta | Rol | Qué hace |
@@ -190,5 +208,5 @@ backend/src/
 | 1 | Stock del día (cocina), ajustes con motivo, cupos de preventa, productos y categorías con fotos, usuarios con clave temporal y PIN | ✅ |
 | 2 | Registro de clientes, carrito con corte, pedidos anticipados con horario, reserva de 10 min, pago (simulador + Izipay), IPN, código de recojo con QR, correo, cancelación con devolución | ✅ (Izipay falta probar con credenciales sandbox) |
 | 2b | Libro de Reclamaciones virtual (plazo de 15 días hábiles con feriados), panel de respuesta, términos, privacidad, datos del negocio | ✅ (textos legales por revisar con la propietaria) |
-| 3 | Mesas, pedidos en salón, pantalla de cocina | Pendiente |
+| 3 | Plano de mesas (unir, separar, mover, liberar), pedidos desde el celular del mozo con descuento de stock, anulaciones con motivo, tablero de cocina en tiempo real con sonido e impresión, aviso al mozo, pedidos web del día en cocina | ✅ |
 | 4 | Caja (apertura/cierre, división, mostrador), tickets, reportes | Pendiente |

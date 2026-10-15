@@ -4,18 +4,13 @@ const prisma = require('../../lib/prisma');
 const { ErrorHttp } = require('../../lib/errores');
 const { registrarAuditoria } = require('../../lib/auditoria');
 const { codigoRecojo } = require('../../lib/codigos');
-const { hoyLima, instanteLima } = require('../../lib/fechas');
 const { emitir } = require('../../sockets');
 const { confirmarReserva, reservarStock } = require('../stock/inventario');
 const pedidos = require('../pedidos/pedidos.service');
 const correos = require('../pedidos/correos');
+const { siguienteNumeroComanda } = require('../cocina/comandas');
 
 const YA_PAGADO = ['CONFIRMADO', 'LISTO', 'ENTREGADO'];
-
-async function siguienteNumeroComanda(tx) {
-  const desde = instanteLima(hoyLima(), '00:00');
-  return (await tx.comanda.count({ where: { createdAt: { gte: desde } } })) + 1;
-}
 
 async function confirmarPago(pedidoId, resultado) {
   let confirmado = null;

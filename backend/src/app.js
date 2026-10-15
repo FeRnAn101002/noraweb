@@ -28,6 +28,8 @@ app.use('/api/pedidos', require('./modules/pedidos/pedidos.routes'));
 app.use('/api/pagos', require('./modules/pagos/pagos.routes'));
 app.use('/api', require('./modules/negocio/negocio.routes'));
 app.use('/api', require('./modules/reclamos/reclamos.routes'));
+app.use('/api/salon', require('./modules/salon/salon.routes'));
+app.use('/api/cocina', require('./modules/cocina/cocina.routes'));
 
 app.use(noEncontrado);
 app.use(manejadorErrores);

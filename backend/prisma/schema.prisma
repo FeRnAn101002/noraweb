@@ -149,22 +149,24 @@ enum Corte {
 }
 
 model Pedido {
-  id                Int          @id @default(autoincrement())
-  codigo            String       @unique @db.VarChar(12) // visible para el cliente
-  canal             Canal
-  estado            EstadoPedido
-  clienteId         Int?         @map("cliente_id")
-  mozoId            Int?         @map("mozo_id")
-  fechaRecojo       DateTime?    @map("fecha_recojo")
-  codigoRecojo      String?      @unique @map("codigo_recojo") @db.VarChar(8)
-  reservaExpiraAt   DateTime?    @map("reserva_expira_at")
-  total             Decimal      @default(0) @db.Decimal(10, 2)
-  nota              String?      @db.VarChar(255)
-  datosComprobante  Json?        @map("datos_comprobante") // boleta/factura pedida por el cliente web
-  motivoCancelacion String?      @map("motivo_cancelacion") @db.VarChar(255)
-  createdAt         DateTime     @default(now()) @map("created_at")
-  updatedAt         DateTime     @updatedAt @map("updated_at")
-  cerradoAt         DateTime?    @map("cerrado_at")
+  id                 Int          @id @default(autoincrement())
+  codigo             String       @unique @db.VarChar(12) // visible para el cliente
+  canal              Canal
+  estado             EstadoPedido
+  clienteId          Int?         @map("cliente_id")
+  mozoId             Int?         @map("mozo_id")
+  fechaRecojo        DateTime?    @map("fecha_recojo")
+  codigoRecojo       String?      @unique @map("codigo_recojo") @db.VarChar(8)
+  reservaExpiraAt    DateTime?    @map("reserva_expira_at")
+  total              Decimal      @default(0) @db.Decimal(10, 2)
+  nota               String?      @db.VarChar(255)
+  datosComprobante   Json?        @map("datos_comprobante") // boleta/factura pedida por el cliente web
+  motivoCancelacion  String?      @map("motivo_cancelacion") @db.VarChar(255)
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
+  cerradoAt          DateTime?    @map("cerrado_at")
+  cuentaSolicitadaAt DateTime?    @map("cuenta_solicitada_at") // el mozo pidió la cuenta (va a caja)
+  comensales         Int?
 
   cliente      Usuario?      @relation("PedidoCliente", fields: [clienteId], references: [id])
   mozo         Usuario?      @relation("PedidoMozo", fields: [mozoId], references: [id])
@@ -221,13 +223,15 @@ enum EstadoComanda {
 
 // Cada envío a cocina (un pedido de salón puede tener varias rondas)
 model Comanda {
-  id        Int           @id @default(autoincrement())
-  pedidoId  Int           @map("pedido_id")
-  numero    Int // correlativo del día
-  estado    EstadoComanda @default(NUEVA)
-  impresaAt DateTime?     @map("impresa_at")
-  listaAt   DateTime?     @map("lista_at")
-  createdAt DateTime      @default(now()) @map("created_at")
+  id          Int           @id @default(autoincrement())
+  pedidoId    Int           @map("pedido_id")
+  numero      Int // correlativo del día
+  estado      EstadoComanda @default(NUEVA)
+  impresaAt   DateTime?     @map("impresa_at")
+  iniciadaAt  DateTime?     @map("iniciada_at") // cocina empezó a prepararla
+  listaAt     DateTime?     @map("lista_at")
+  entregadaAt DateTime?     @map("entregada_at") // servida en mesa o entregada en caja
+  createdAt   DateTime      @default(now()) @map("created_at")
 
   pedido Pedido       @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   items  PedidoItem[]

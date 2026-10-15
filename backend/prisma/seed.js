@@ -290,7 +290,7 @@ async function sembrarPedidosDemo({ hoy, productos, usuarios }) {
     data: {
       codigo: codigoPedido(),
       canal: 'SALON',
-      estado: 'CONFIRMADO',
+      estado: 'ABIERTO',
       mozoId: usuarios['mozo1@noraweb.local'].id,
       total: totalSalon,
       mesas: { create: mesas.map((m) => ({ mesaId: m.id })) },
