@@ -33,6 +33,19 @@ const env = {
     pass: process.env.SMTP_PASS || '',
   },
   mailFrom: process.env.MAIL_FROM || 'Pastel de Choclo Nora <pedidos@noraweb.local>',
+  // URL pública de la tienda (enlaces en correos)
+  urlPublica: process.env.URL_PUBLICA || 'http://localhost:5173',
+  // "simulador" (desarrollo sin credenciales) o "izipay"
+  pasarela: process.env.PASARELA || 'simulador',
+  izipay: {
+    usuario: process.env.IZIPAY_USERNAME || '',
+    password: process.env.IZIPAY_PASSWORD || '',
+    publicKey: process.env.IZIPAY_PUBLIC_KEY || '',
+    hmacKey: process.env.IZIPAY_HMAC_KEY || '',
+    apiUrl: process.env.IZIPAY_API_URL || 'https://api.micuentaweb.pe',
+    staticUrl: process.env.IZIPAY_STATIC_URL || 'https://static.micuentaweb.pe',
+    ipnUrl: process.env.IZIPAY_IPN_URL || '',
+  },
 };
 
 env.esDesarrollo = env.nodeEnv === 'development';

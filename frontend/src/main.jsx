@@ -15,6 +15,13 @@ import ProductosAdmin from './features/admin/ProductosAdmin';
 import PreventaAdmin from './features/admin/PreventaAdmin';
 import UsuariosAdmin from './features/admin/UsuariosAdmin';
 import StockDelDia from './features/stock/StockDelDia';
+import { CarritoProvider } from './context/CarritoContext';
+import Registro from './pages/Registro';
+import Carrito from './pages/Carrito';
+import Checkout from './pages/Checkout';
+import Pagar from './pages/Pagar';
+import MisPedidos from './pages/MisPedidos';
+import PedidoDetalle from './pages/PedidoDetalle';
 
 const router = createBrowserRouter([
   {
@@ -22,6 +29,17 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <Catalogo /> },
       { path: '/ingresar', element: <Ingresar /> },
+      { path: '/registro', element: <Registro /> },
+      { path: '/carrito', element: <Carrito /> },
+      {
+        element: <RutaProtegida roles={['CLIENTE']} />,
+        children: [
+          { path: '/checkout', element: <Checkout /> },
+          { path: '/pagar/:codigo', element: <Pagar /> },
+          { path: '/pedidos', element: <MisPedidos /> },
+          { path: '/pedidos/:codigo', element: <PedidoDetalle /> },
+        ],
+      },
       {
         path: '/libro-reclamaciones',
         element: <EnConstruccion titulo="Libro de Reclamaciones" sprint="Sprint 2" puntos={['Formulario según D.S. 011-2011-PCM', 'Código de reclamo y copia por correo']} />,
@@ -69,7 +87,9 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AuthProvider>
-      <RouterProvider router={router} />
+      <CarritoProvider>
+        <RouterProvider router={router} />
+      </CarritoProvider>
     </AuthProvider>
   </StrictMode>,
 );

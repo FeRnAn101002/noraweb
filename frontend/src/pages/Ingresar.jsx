@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { INICIO_POR_ROL, useAuth } from '../context/AuthContext';
 import { mensajeError } from '../lib/api';
 
@@ -103,6 +103,12 @@ export default function Ingresar() {
           {enviando ? 'Ingresando…' : 'Ingresar'}
         </button>
       </form>
+      <p className="mt-4 text-center text-sm text-stone-600">
+        ¿Primera vez?{' '}
+        <Link to="/registro" state={location.state} className="font-medium text-choclo-700">
+          Crea tu cuenta
+        </Link>
+      </p>
     </div>
   );
 }

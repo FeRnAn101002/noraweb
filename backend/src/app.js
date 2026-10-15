@@ -24,6 +24,8 @@ app.use('/api/catalogo', require('./modules/catalogo/catalogo.routes'));
 app.use('/api/stock', require('./modules/stock/stock.routes'));
 app.use('/api/admin', require('./modules/admin/productos.routes'));
 app.use('/api/admin', require('./modules/admin/usuarios.routes'));
+app.use('/api/pedidos', require('./modules/pedidos/pedidos.routes'));
+app.use('/api/pagos', require('./modules/pagos/pagos.routes'));
 
 app.use(noEncontrado);
 app.use(manejadorErrores);

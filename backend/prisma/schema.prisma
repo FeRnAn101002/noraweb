@@ -159,6 +159,8 @@ model Pedido {
   reservaExpiraAt  DateTime?    @map("reserva_expira_at")
   total            Decimal      @default(0) @db.Decimal(10, 2)
   nota             String?      @db.VarChar(255)
+  datosComprobante Json?        @map("datos_comprobante") // boleta/factura pedida por el cliente web
+  motivoCancelacion String?     @map("motivo_cancelacion") @db.VarChar(255)
   createdAt        DateTime     @default(now()) @map("created_at")
   updatedAt        DateTime     @updatedAt @map("updated_at")
   cerradoAt        DateTime?    @map("cerrado_at")
@@ -213,6 +215,7 @@ enum EstadoComanda {
   EN_PREPARACION
   LISTA
   ENTREGADA
+  ANULADA // pedido cancelado antes de prepararse
 }
 
 // Cada envío a cocina (un pedido de salón puede tener varias rondas)
@@ -281,6 +284,7 @@ enum EstadoPago {
   PENDIENTE
   APROBADO
   RECHAZADO
+  EXPIRADO    // pasaron los 10 minutos de reserva sin pago (RN06)
   REEMBOLSADO
 }
 

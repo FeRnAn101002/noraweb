@@ -101,6 +101,42 @@ npm test   # requiere los contenedores levantados y la BD sembrada
 - `backend/tests/api.test.js`: salud, catálogo y autenticación (integración con MySQL).
 - `backend/tests/sprint1.test.js`: stock del día (RN01, ajustes, sobreventa concurrente), preventa, productos e imágenes, usuarios.
   Crea sus propios datos y los borra al terminar.
+- `backend/tests/reglas.test.js`: horarios de recojo (RN03, RN04), cancelación (RN07), preventa y firma HMAC de Izipay.
+- `backend/tests/sprint2.test.js`: reserva de stock, pago aprobado/rechazado, vencimiento a los 10 min, IPN (firma,
+  idempotencia, monto alterado, pago tardío) y cancelación con devolución.
+
+## Pedidos anticipados y pagos (Sprint 2)
+
+Flujo: catálogo (elige el día) → carrito (corte y nota) → `/checkout` (hora, boleta/factura, términos) →
+`/pagar/:codigo` (10 min de reserva) → `/pedidos/:codigo` (código de recojo con QR).
+
+- Al confirmar el checkout se crea el pedido **Pendiente de pago** y se **reserva** el stock del día de recojo
+  (RN06). Para días sin producción registrada se usa el cupo de preventa.
+- Una tarea en el servidor libera cada minuto las reservas vencidas.
+- Un pago rechazado deja reintentar mientras dure la reserva.
+- Si un pago llega tarde (ya vencido) se confirma si aún hay stock; si no, queda registrado en `auditoria`
+  como `REEMBOLSO_PENDIENTE`. Igual pasa si el monto pagado no coincide con el pedido.
+- Al confirmarse: código de recojo, comanda para cocina (evento `comanda:nueva`) y correo de confirmación.
+
+### Pasarela
+
+`PASARELA` en `backend/.env` elige la implementación (ambas cumplen la misma interfaz):
+
+| Valor | Uso |
+|---|---|
+| `simulador` (por defecto) | Desarrollo sin credenciales: botones "Simular pago aprobado / rechazado". Desactivado en producción. |
+| `izipay` | Formulario incrustado de Izipay (tarjeta y Yape). Requiere las claves de API REST. |
+
+Para usar **Izipay sandbox**:
+
+1. En el Back Office de Izipay: *Configuración → Tienda → Claves de API REST*. Copiar las de **prueba** a
+   `IZIPAY_USERNAME`, `IZIPAY_PASSWORD` (testpassword_…), `IZIPAY_PUBLIC_KEY` y `IZIPAY_HMAC_KEY`.
+2. Poner `PASARELA=izipay` y reiniciar la API.
+3. IPN (aviso servidor a servidor): exponer la API con `cloudflared tunnel --url http://localhost:4000` y
+   configurar `https://<túnel>/api/pagos/izipay/ipn` en *Configuración → Reglas de notificaciones → URL de
+   notificación al final del pago* (o en `IZIPAY_IPN_URL`). Sin IPN el pedido igual se confirma por el retorno
+   del navegador, que se valida con la clave HMAC.
+4. Probar con las tarjetas de prueba de la documentación de Izipay.
 
 ## Pantallas del Sprint 1
 
@@ -132,6 +168,7 @@ backend/src/
 |---|---|---|
 | Base | Repositorio, BD, seed, catálogo con disponibilidad, login con contraseña y PIN | ✅ |
 | 1 | Stock del día (cocina), ajustes con motivo, cupos de preventa, productos y categorías con fotos, usuarios con clave temporal y PIN | ✅ |
-| 2 | Carrito, pedidos anticipados, pago Izipay (sandbox), libro de reclamaciones | Pendiente |
+| 2 | Registro de clientes, carrito con corte, pedidos anticipados con horario, reserva de 10 min, pago (simulador + Izipay), IPN, código de recojo con QR, correo, cancelación con devolución | ✅ (Izipay falta probar con credenciales sandbox) |
+| 2b | Libro de reclamaciones, términos y condiciones, política de privacidad | Pendiente |
 | 3 | Mesas, pedidos en salón, pantalla de cocina | Pendiente |
 | 4 | Caja (apertura/cierre, división, mostrador), tickets, reportes | Pendiente |

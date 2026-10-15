@@ -1,7 +1,9 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext';
+import { useCarrito } from '../context/CarritoContext';
 
-const ENLACES_PERSONAL = [
+const ENLACES = [
+  { to: '/pedidos', texto: 'Mis pedidos', roles: ['CLIENTE'], soloRol: true },
   { to: '/mozo', texto: 'Salón', roles: ['MOZO'] },
   { to: '/cocina', texto: 'Cocina', roles: ['COCINA'] },
   { to: '/caja', texto: 'Caja', roles: ['CAJERO'] },
@@ -10,9 +12,11 @@ const ENLACES_PERSONAL = [
 
 export default function Layout() {
   const { usuario, cerrarSesion } = useAuth();
+  const { unidades } = useCarrito();
   const enlaces = usuario
-    ? ENLACES_PERSONAL.filter((e) => usuario.rol === 'ADMIN' || e.roles.includes(usuario.rol))
+    ? ENLACES.filter((e) => e.roles.includes(usuario.rol) || (usuario.rol === 'ADMIN' && !e.soloRol))
     : [];
+  const esPersonal = usuario && usuario.rol !== 'CLIENTE';
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -35,6 +39,20 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
+          {!esPersonal && (
+            <Link to="/carrito" className="relative rounded-md px-2 py-1.5 text-stone-700 hover:bg-stone-100" aria-label={`Carrito, ${unidades} productos`}>
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="9.5" cy="19.5" r="1.3" />
+                <circle cx="17" cy="19.5" r="1.3" />
+              </svg>
+              {unidades > 0 && (
+                <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-choclo-600 px-1 text-xs font-semibold text-white">
+                  {unidades}
+                </span>
+              )}
+            </Link>
+          )}
           {usuario ? (
             <div className="flex items-center gap-3 text-sm">
               <span className="hidden text-stone-600 md:inline">{usuario.nombres}</span>
