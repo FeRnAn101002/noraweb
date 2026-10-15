@@ -110,6 +110,7 @@ async function cambiarEstado(id, estado) {
     });
   }
   if (resultado.pedidoListo) emitir('caja', 'pedido:listo', { pedido: comanda.pedido, cliente: comanda.cliente });
+  if (comanda.canal === 'MOSTRADOR') emitir('caja', estado === 'LISTA' ? 'mostrador:listo' : 'caja:actualizada', { pedido: comanda.pedido, numero: comanda.numero });
   return comanda;
 }
 

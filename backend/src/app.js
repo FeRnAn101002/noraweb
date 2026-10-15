@@ -30,6 +30,8 @@ app.use('/api', require('./modules/negocio/negocio.routes'));
 app.use('/api', require('./modules/reclamos/reclamos.routes'));
 app.use('/api/salon', require('./modules/salon/salon.routes'));
 app.use('/api/cocina', require('./modules/cocina/cocina.routes'));
+app.use('/api/caja', require('./modules/caja/caja.routes'));
+app.use('/api/admin/reportes', require('./modules/reportes/reportes.routes'));
 
 app.use(noEncontrado);
 app.use(manejadorErrores);

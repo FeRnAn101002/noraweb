@@ -378,23 +378,26 @@ model SerieComprobante {
 }
 
 model Comprobante {
-  id               Int             @id @default(autoincrement())
-  pedidoId         Int             @map("pedido_id")
-  pagoId           Int?            @unique @map("pago_id")
+  id               Int              @id @default(autoincrement())
+  pedidoId         Int              @map("pedido_id")
+  pagoId           Int?             @unique @map("pago_id")
   tipo             TipoComprobante
-  serie            String          @db.VarChar(4)
+  // Boleta/factura pedida por el cliente: mientras la facturación electrónica no esté integrada se entrega una
+  // nota de venta interna y el comprobante se emite en el sistema de facturación vigente (RN12)
+  tipoSolicitado   TipoComprobante? @map("tipo_solicitado")
+  serie            String           @db.VarChar(4)
   numero           Int
-  docTipo          TipoDocCliente  @default(NINGUNO) @map("doc_tipo")
-  docNumero        String?         @map("doc_numero") @db.VarChar(15)
-  razonSocial      String?         @map("razon_social") @db.VarChar(200)
-  direccion        String?         @db.VarChar(200)
-  opGravada        Decimal         @map("op_gravada") @db.Decimal(10, 2)
-  igv              Decimal         @db.Decimal(10, 2)
-  total            Decimal         @db.Decimal(10, 2)
-  estadoSunat      EstadoSunat     @default(NO_APLICA) @map("estado_sunat")
-  externoId        String?         @map("externo_id") @db.VarChar(80) // id del PSE/OSE
-  comprobanteRefId Int?            @map("comprobante_ref_id") // nota de crédito → comprobante original
-  createdAt        DateTime        @default(now()) @map("created_at")
+  docTipo          TipoDocCliente   @default(NINGUNO) @map("doc_tipo")
+  docNumero        String?          @map("doc_numero") @db.VarChar(15)
+  razonSocial      String?          @map("razon_social") @db.VarChar(200)
+  direccion        String?          @db.VarChar(200)
+  opGravada        Decimal          @map("op_gravada") @db.Decimal(10, 2)
+  igv              Decimal          @db.Decimal(10, 2)
+  total            Decimal          @db.Decimal(10, 2)
+  estadoSunat      EstadoSunat      @default(NO_APLICA) @map("estado_sunat")
+  externoId        String?          @map("externo_id") @db.VarChar(80) // id del PSE/OSE
+  comprobanteRefId Int?             @map("comprobante_ref_id") // nota de crédito → comprobante original
+  createdAt        DateTime         @default(now()) @map("created_at")
 
   pedido Pedido @relation(fields: [pedidoId], references: [id])
   pago   Pago?  @relation(fields: [pagoId], references: [id])
