@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api, mensajeError } from '../../lib/api';
 import { limpiarCacheNegocio } from '../../lib/negocio';
-import { Aviso, Boton, Campo, Tarjeta, claseInput, erroresPorCampo } from '../../components/ui';
+import { Aviso, Boton, Campo, Tarjeta, claseInput, erroresPorCampo, useEnfocarError } from '../../components/ui';
 
 // Datos del proveedor que se muestran en la Hoja de Reclamación, términos y privacidad
 export default function NegocioAdmin() {
   const [form, setForm] = useState(null);
   const [feriados, setFeriados] = useState('');
   const [errores, setErrores] = useState({});
+  useEnfocarError(errores);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
 

@@ -52,7 +52,7 @@ function BarraVentas({ fila }) {
   const reservado = Math.min(100 - vendido, (fila.reservado / total) * 100);
   return (
     <div className="flex h-2.5 overflow-hidden rounded-full bg-mist" aria-hidden="true">
-      <div className="bg-maiz" style={{ width: `${vendido}%` }} />
+      <div className="bg-maiz-oscuro" style={{ width: `${vendido}%` }} />
       <div className="bg-amber-300" style={{ width: `${reservado}%` }} />
     </div>
   );

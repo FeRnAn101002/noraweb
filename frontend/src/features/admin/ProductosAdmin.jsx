@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, mensajeError, soles } from '../../lib/api';
-import { Aviso, Boton, Campo, Insignia, Tarjeta, claseInput, erroresPorCampo } from '../../components/ui';
+import { Aviso, Boton, Campo, Insignia, Tarjeta, claseInput, erroresPorCampo, useEnfocarError } from '../../components/ui';
 
 const VACIO = {
   nombre: '',
@@ -33,6 +33,7 @@ function FormularioProducto({ inicial, categorias, productos, onGuardado, onCanc
   const esNuevo = !inicial.id;
   const [form, setForm] = useState(inicial);
   const [errores, setErrores] = useState({});
+  useEnfocarError(errores);
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [subiendo, setSubiendo] = useState(false);

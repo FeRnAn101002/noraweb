@@ -1,40 +1,90 @@
 // Componentes de interfaz compartidos. Estilo: superficies planas, tinta casi negra, esquinas de 2px en
 // controles y 0px en tarjetas, etiquetas de botón en mayúsculas. Botones grandes para el personal que atiende de pie.
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef } from 'react';
 
 const VARIANTES = {
-  primario: 'bg-ink text-white hover:bg-ink-soft disabled:bg-stone-300 disabled:text-white',
-  secundario: 'border border-ink bg-white text-ink hover:bg-mist disabled:border-stone-300 disabled:text-stone-400',
-  peligro: 'border border-red-700 bg-white text-red-700 hover:bg-red-50',
-  fantasma: 'text-charcoal hover:bg-mist hover:text-ink',
+  primario: 'bg-ink text-white hover:bg-ink-soft active:bg-black disabled:bg-stone-300 disabled:text-white',
+  secundario: 'border border-ink bg-white text-ink hover:bg-mist active:bg-porcelain disabled:border-stone-300 disabled:text-stone-500',
+  peligro: 'border border-red-700 bg-white text-red-700 hover:bg-red-50 active:bg-red-100',
+  fantasma: 'text-charcoal hover:bg-mist hover:text-ink active:bg-porcelain',
+};
+
+// Alturas mínimas táctiles: 40px (sm), 44px (md) y 48px (lg)
+const TAMANOS = {
+  sm: 'min-h-10 px-3 py-2 text-xs',
+  md: 'min-h-11 px-5 py-2.5 text-[13px]',
+  lg: 'min-h-12 px-6 py-3.5 text-sm',
 };
 
 export function Boton({ variante = 'secundario', tamano = 'md', className = '', ...props }) {
-  const tamanos = {
-    sm: 'px-3 py-1.5 text-[12px]',
-    md: 'px-5 py-2.5 text-[13px]',
-    lg: 'px-6 py-3.5 text-sm',
-  };
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-sm font-medium tracking-[0.06em] uppercase transition-colors disabled:cursor-not-allowed ${VARIANTES[variante]} ${tamanos[tamano]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-sm font-medium tracking-[0.06em] uppercase transition-colors duration-150 disabled:cursor-not-allowed ${VARIANTES[variante]} ${TAMANOS[tamano]} ${className}`}
       {...props}
     />
   );
 }
 
+/**
+ * Etiqueta, ayuda y error de un campo. Al control hijo le agrega id, aria-invalid y aria-describedby
+ * para que el lector de pantalla anuncie la ayuda y el error junto con el campo.
+ */
 export function Campo({ etiqueta, error, ayuda, children, className = '' }) {
+  const id = useId();
+  const idAyuda = `${id}-ayuda`;
+  const idError = `${id}-error`;
+  const unico = Children.count(children) === 1 && isValidElement(children) ? children : null;
+  const describe = [error ? idError : null, ayuda && !error ? idAyuda : null, unico?.props['aria-describedby']].filter(Boolean).join(' ') || undefined;
+
+  const control = unico
+    ? cloneElement(unico, {
+        id: unico.props.id ?? id,
+        'aria-invalid': error ? true : unico.props['aria-invalid'],
+        'aria-describedby': describe,
+      })
+    : children;
+
   return (
-    <label className={`block text-sm ${className}`}>
-      <span className="etiqueta text-charcoal">{etiqueta}</span>
-      <div className="mt-1.5">{children}</div>
-      {ayuda && !error && <span className="mt-1 block text-xs text-stone-500">{ayuda}</span>}
-      {error && <span className="mt-1 block text-xs text-red-700">{error}</span>}
-    </label>
+    <div className={`text-sm ${className}`}>
+      <label htmlFor={unico ? (unico.props.id ?? id) : undefined} className="etiqueta block text-charcoal">
+        {etiqueta}
+      </label>
+      <div className="mt-1.5">{control}</div>
+      {ayuda && !error && (
+        <p id={idAyuda} className="mt-1 text-xs text-stone-600">
+          {ayuda}
+        </p>
+      )}
+      {error && (
+        <p id={idError} className="mt-1 flex items-start gap-1 text-xs font-medium text-red-700">
+          <span aria-hidden="true">!</span>
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
+// 16px en celular evita el zoom automático de iOS al tocar el campo; borde con 3:1 de contraste (WCAG 1.4.11)
 export const claseInput =
-  'w-full rounded-sm border border-steel/60 bg-white px-3.5 py-2.5 text-ink placeholder:text-stone-400 focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none';
+  'w-full rounded-sm border border-steel bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-stone-500 aria-[invalid=true]:border-red-700 focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none sm:text-sm';
+
+/**
+ * Tras un envío fallido, lleva el foco al primer campo con error (con errores en línea ya visibles).
+ * Solo actúa cuando aparece un error nuevo: borrar el error de un campo mientras se escribe no mueve el foco.
+ * @param {object} errores  { campo: mensaje }
+ */
+export function useEnfocarError(errores) {
+  const previos = useRef({});
+  useEffect(() => {
+    const antes = previos.current;
+    previos.current = errores ?? {};
+    const hayNuevo = Object.entries(errores ?? {}).some(([campo, mensaje]) => mensaje && mensaje !== antes[campo]);
+    if (!hayNuevo) return;
+    const id = requestAnimationFrame(() => document.querySelector('[aria-invalid="true"]')?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [errores]);
+}
 
 export function Aviso({ tipo = 'info', children, className = '' }) {
   const estilos = {
@@ -65,7 +115,7 @@ export function Insignia({ color = 'stone', children }) {
     violeta: 'bg-violet-50 text-violet-800 ring-1 ring-violet-200',
   };
   return (
-    <span className={`inline-block rounded-full px-3 py-0.5 text-[11px] font-medium tracking-[0.04em] whitespace-nowrap uppercase ${colores[color]}`}>
+    <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-medium tracking-[0.04em] whitespace-nowrap uppercase ${colores[color]}`}>
       {children}
     </span>
   );

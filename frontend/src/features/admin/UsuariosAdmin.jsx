@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, mensajeError } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
-import { Aviso, Boton, Campo, Insignia, Tarjeta, claseInput, erroresPorCampo } from '../../components/ui';
+import { Aviso, Boton, Campo, Insignia, Tarjeta, claseInput, erroresPorCampo, useEnfocarError } from '../../components/ui';
 
 const ROLES = [
   { valor: 'MOZO', texto: 'Mozo' },
@@ -42,6 +42,7 @@ function ClaveTemporal({ datos, onCerrar }) {
 function FormularioAlta({ onCreado, onCancelar }) {
   const [form, setForm] = useState(VACIO);
   const [errores, setErrores] = useState({});
+  useEnfocarError(errores);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const poner = (campo, valor) => {

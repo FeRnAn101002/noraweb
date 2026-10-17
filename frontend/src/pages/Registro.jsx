@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { mensajeError } from '../lib/api';
-import { Aviso, Boton, Campo, claseInput, erroresPorCampo } from '../components/ui';
+import { Aviso, Boton, Campo, claseInput, erroresPorCampo, useEnfocarError } from '../components/ui';
 
 // CU01: registro de cliente con consentimiento de tratamiento de datos (Ley 29733)
 export default function Registro() {
@@ -11,6 +11,7 @@ export default function Registro() {
   const location = useLocation();
   const [form, setForm] = useState({ nombres: '', email: '', celular: '', password: '', aceptaPrivacidad: false });
   const [errores, setErrores] = useState({});
+  useEnfocarError(errores);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 

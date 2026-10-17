@@ -113,7 +113,7 @@ export default function PreventaAdmin() {
                                 return siguiente;
                               });
                             }}
-                            className={`w-16 rounded-sm border px-1 py-1 text-center ${cambios[clave] !== undefined ? 'border-ink bg-porcelain' : 'border-stone-300'}`}
+                            className={`min-h-9 w-16 rounded-sm border px-1 py-1 text-center ${cambios[clave] !== undefined ? 'border-ink bg-porcelain' : 'border-steel'}`}
                             aria-label={`Cupo de ${p.nombre} para ${d.fecha}`}
                           />
                           <div className="mt-0.5 text-xs text-stone-500">{ocupado > 0 ? `${ocupado} vendidas` : ' '}</div>

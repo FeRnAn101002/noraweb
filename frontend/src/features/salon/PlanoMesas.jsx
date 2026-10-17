@@ -10,7 +10,7 @@ import AvisosSalon from './AvisosSalon';
 const ESTILOS = {
   LIBRE: { tarjeta: 'border-stone-300 bg-white', texto: 'Libre', etiqueta: 'text-stone-500' },
   OCUPADA: { tarjeta: 'border-amber-300 bg-amber-50', texto: 'Ocupada', etiqueta: 'text-amber-800' },
-  PLATOS_LISTOS: { tarjeta: 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400 animate-pulse', texto: 'Platos listos', etiqueta: 'text-emerald-800' },
+  PLATOS_LISTOS: { tarjeta: 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400 motion-safe:animate-pulse', texto: 'Platos listos', etiqueta: 'text-emerald-800' },
   CUENTA: { tarjeta: 'border-violet-300 bg-violet-50', texto: 'Pidió la cuenta', etiqueta: 'text-violet-800' },
 };
 

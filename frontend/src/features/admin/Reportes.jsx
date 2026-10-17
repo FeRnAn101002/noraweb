@@ -5,7 +5,7 @@ import { Aviso, Boton, Campo, Tarjeta, claseInput } from '../../components/ui';
 
 const CANALES = {
   SALON: { texto: 'Salón', clase: 'bg-ink' },
-  WEB: { texto: 'Web', clase: 'bg-maiz' },
+  WEB: { texto: 'Web', clase: 'bg-maiz-oscuro' },
   MOSTRADOR: { texto: 'Para llevar', clase: 'bg-steel' },
 };
 const METODOS = { EFECTIVO: 'Efectivo', YAPE: 'Yape', TARJETA: 'Tarjeta (POS)', PASARELA: 'En línea (Izipay)' };
@@ -48,7 +48,7 @@ function GraficoDias({ dias }) {
       {dias.length <= 31 && (
         <div className="flex gap-1 overflow-x-auto">
           {dias.map((d) => (
-            <span key={d.fecha} className="min-w-6 flex-1 text-center text-[11px] text-stone-500">
+            <span key={d.fecha} className="min-w-6 flex-1 text-center text-xs text-stone-500">
               {corto(d.fecha)}
             </span>
           ))}

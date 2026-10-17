@@ -153,12 +153,12 @@ export default function Mostrador() {
                 <li key={l.clave} className="rounded-sm bg-mist p-2 text-sm">
                   <div className="flex items-center gap-2">
                     <span className="flex-1 font-medium">{l.producto.nombre}</span>
-                    <button className="h-7 w-7 rounded border border-stone-300" onClick={() => cambiar(l.clave, { cantidad: l.cantidad - 1 })} aria-label={`Quitar uno de ${l.producto.nombre}`}>
+                    <button className="grid h-10 w-10 place-items-center rounded-sm border border-steel hover:bg-mist active:bg-porcelain" onClick={() => cambiar(l.clave, { cantidad: l.cantidad - 1 })} aria-label={`Quitar uno de ${l.producto.nombre}`}>
                       −
                     </button>
                     <span className="w-5 text-center">{l.cantidad}</span>
                     <button
-                      className="h-7 w-7 rounded border border-stone-300 disabled:opacity-30"
+                      className="grid h-10 w-10 place-items-center rounded-sm border border-steel hover:bg-mist active:bg-porcelain disabled:opacity-30"
                       disabled={l.producto.disponible - enLineas(l.producto.id) <= 0}
                       onClick={() => cambiar(l.clave, { cantidad: l.cantidad + 1 })}
                       aria-label={`Agregar uno de ${l.producto.nombre}`}
@@ -168,7 +168,7 @@ export default function Mostrador() {
                     <span className="w-16 text-right">{soles((c(l.producto.precio) * l.cantidad) / 100)}</span>
                   </div>
                   {l.producto.admiteCorte && (
-                    <select value={l.corte ?? ''} onChange={(e) => cambiar(l.clave, { corte: e.target.value || null })} className="mt-1 rounded border border-stone-300 px-1 py-0.5 text-xs" aria-label={`Corte de ${l.producto.nombre}`}>
+                    <select value={l.corte ?? ''} onChange={(e) => cambiar(l.clave, { corte: e.target.value || null })} className="mt-1 min-h-9 rounded-sm border border-steel bg-white px-2 py-1 text-xs" aria-label={`Corte de ${l.producto.nombre}`}>
                       <option value="">Sin preferencia de corte</option>
                       {CORTES.map((ct) => (
                         <option key={ct.valor} value={ct.valor}>

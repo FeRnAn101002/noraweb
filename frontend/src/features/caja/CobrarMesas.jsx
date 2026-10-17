@@ -26,11 +26,11 @@ function partesIguales(total, n) {
 function Contador({ valor, max, onChange, etiqueta }) {
   return (
     <div className="flex items-center gap-1">
-      <button type="button" className="h-8 w-8 rounded-sm border border-stone-300 disabled:opacity-30" disabled={valor <= 0} onClick={() => onChange(valor - 1)} aria-label={`Quitar a ${etiqueta}`}>
+      <button type="button" className="grid h-10 w-10 place-items-center rounded-sm border border-steel hover:bg-mist active:bg-porcelain disabled:opacity-30" disabled={valor <= 0} onClick={() => onChange(valor - 1)} aria-label={`Quitar a ${etiqueta}`}>
         −
       </button>
       <span className="w-5 text-center font-semibold">{valor}</span>
-      <button type="button" className="h-8 w-8 rounded-sm border border-stone-300 disabled:opacity-30" disabled={max <= 0} onClick={() => onChange(valor + 1)} aria-label={`Sumar a ${etiqueta}`}>
+      <button type="button" className="grid h-10 w-10 place-items-center rounded-sm border border-steel hover:bg-mist active:bg-porcelain disabled:opacity-30" disabled={max <= 0} onClick={() => onChange(valor + 1)} aria-label={`Sumar a ${etiqueta}`}>
         +
       </button>
     </div>
@@ -182,7 +182,7 @@ function CobroCuenta({ codigo, negocio, cajaAbierta, onCerrada }) {
               {modo === 'ITEMS' &&
                 Array.from({ length: personas }, (_, p) => (
                   <div key={p} className="flex flex-col items-center">
-                    <span className="text-[11px] text-stone-500">P{p + 1}</span>
+                    <span className="text-xs text-stone-500">P{p + 1}</span>
                     <Contador
                       valor={asignacion[i.id]?.[p] ?? 0}
                       max={i.pendientes - asignadas(i)}

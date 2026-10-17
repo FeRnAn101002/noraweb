@@ -4,7 +4,7 @@ import { api, mensajeError } from '../lib/api';
 import { fechaLarga, hoyLima } from '../lib/fechas';
 import { useNegocio } from '../lib/negocio';
 import { useAuth } from '../context/AuthContext';
-import { Aviso, Boton, Campo, Tarjeta, claseInput, erroresPorCampo } from '../components/ui';
+import { Aviso, Boton, Campo, Tarjeta, claseInput, erroresPorCampo, useEnfocarError } from '../components/ui';
 
 const AVISO_INDECOPI =
   'La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI.';
@@ -82,6 +82,7 @@ export default function LibroReclamaciones() {
     declaracion: false,
   });
   const [errores, setErrores] = useState({});
+  useEnfocarError(errores);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState(null);

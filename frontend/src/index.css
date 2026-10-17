@@ -24,15 +24,46 @@
   --color-steel: #949494;
   --color-mist: #f8f8f8;
   --color-porcelain: #f1efee;
-  --color-maiz: #d99a0b;
+  --color-maiz: #d99a0b; /* solo sobre fondos oscuros o decorativo: 2.4:1 sobre blanco */
+  --color-maiz-oscuro: #8f6200; /* dorado para texto y gráficos sobre fondos claros: 5.4:1 sobre blanco */
   --color-maiz-soft: #fbf1d6;
   --color-maiz-deep: #7a4f00;
 }
 
 @layer base {
+  html {
+    /* El encabezado fijo no debe tapar el destino de un ancla ni el elemento con foco */
+    scroll-padding-top: 96px;
+    scroll-padding-bottom: 72px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     @apply bg-white text-ink antialiased;
     font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Foco visible para teclado en todo control (WCAG 2.4.7). En secciones oscuras, anillo blanco. */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .sobre-oscuro :focus-visible,
+  .sobre-oscuro:focus-visible {
+    outline-color: #fff;
+  }
+
+  /* Tailwind v4 deja el cursor por defecto en botones: los elementos clicables lo indican */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
   }
   h1,
   h2 {
@@ -68,6 +99,17 @@
   text-transform: uppercase;
   line-height: 0.88;
   letter-spacing: 0.015em;
+}
+
+/* Movimiento reducido: sin animaciones ni transiciones si la persona lo pidió en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Tickets: se renderizan en un portal fuera de #root y solo se ven al imprimir */

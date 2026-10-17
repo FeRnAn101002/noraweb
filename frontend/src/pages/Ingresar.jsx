@@ -41,7 +41,7 @@ export default function Ingresar() {
 
   return (
     <div className="mx-auto grid max-w-4xl border border-stone-200 md:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-ink p-10 text-white md:flex">
+      <div className="sobre-oscuro hidden flex-col justify-between bg-ink p-10 text-white md:flex">
         <p className="etiqueta text-maiz">Tu cuenta</p>
         <div>
           <p className="titular text-6xl">Pide y recoge sin hacer cola</p>
@@ -60,7 +60,7 @@ export default function Ingresar() {
               type="button"
               onClick={() => setModo(valor)}
               aria-pressed={modo === valor}
-              className={`rounded-full py-2 transition-colors ${modo === valor ? 'bg-ink text-white' : 'text-charcoal hover:text-ink'}`}
+              className={`min-h-11 rounded-full py-2 transition-colors ${modo === valor ? 'bg-ink text-white' : 'text-charcoal hover:text-ink'}`}
             >
               {texto}
             </button>

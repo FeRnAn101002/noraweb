@@ -5,6 +5,7 @@ import { obtenerSocket } from '../lib/socket';
 import { etiquetaDia, fechaLarga, hoyLima, sumarDias } from '../lib/fechas';
 import { CORTES, useCarrito } from '../context/CarritoContext';
 import { Aviso, Boton, Campo, claseInput } from '../components/ui';
+import Dialogo from '../components/Dialogo';
 
 const DIAS_VISIBLES = 8; // hoy + 7 (RN04)
 
@@ -41,7 +42,7 @@ function PatronMaiz() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-ink text-white">
+    <section className="sobre-oscuro relative overflow-hidden bg-ink text-white">
       <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] md:block">
         <PatronMaiz />
         <div className="absolute inset-0 bg-ink/35" />
@@ -60,7 +61,7 @@ function Hero() {
           <a href="#catalogo" className="rounded-sm border border-white bg-white px-7 py-3.5 text-sm font-medium tracking-[0.06em] text-ink uppercase hover:bg-mist">
             Pedir ahora
           </a>
-          <a href="#como-funciona" className="group inline-flex items-center gap-2 text-sm font-medium tracking-[0.06em] uppercase">
+          <a href="#como-funciona" className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium tracking-[0.06em] uppercase">
             Cómo funciona
             <span className="transition-transform group-hover:translate-x-1" aria-hidden="true">
               →
@@ -79,19 +80,14 @@ function ModalAgregar({ producto, maximo, onCerrar }) {
   const [nota, setNota] = useState('');
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/60 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="titulo-agregar" onClick={onCerrar}>
-      <div className="w-full max-w-md bg-white p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
-        <p className="etiqueta text-charcoal">Agregar al pedido</p>
-        <h2 id="titulo-agregar" className="mt-1 text-3xl">
-          {producto.nombre}
-        </h2>
+    <Dialogo sobretitulo="Agregar al pedido" titulo={producto.nombre} onCerrar={() => onCerrar(false)}>
         <p className="mt-1 text-charcoal">{soles(producto.precio)} c/u</p>
 
-        <div className="mt-6 flex items-center gap-3">
-          <Boton tamano="lg" className="w-12 px-0" onClick={() => setCantidad((c) => Math.max(1, c - 1))} aria-label="Quitar uno">
+        <div className="mt-6 flex items-center gap-3" role="group" aria-label="Cantidad">
+          <Boton tamano="lg" className="w-12 px-0" disabled={cantidad <= 1} onClick={() => setCantidad((c) => Math.max(1, c - 1))} aria-label="Quitar uno">
             −
           </Boton>
-          <span className="titular w-12 text-center text-4xl" aria-live="polite">
+          <span className="titular w-12 text-center text-4xl tabular-nums" aria-live="polite" aria-atomic="true">
             {cantidad}
           </span>
           <Boton tamano="lg" className="w-12 px-0" disabled={cantidad >= maximo} onClick={() => setCantidad((c) => Math.min(maximo, c + 1))} aria-label="Agregar uno">
@@ -110,7 +106,7 @@ function ModalAgregar({ producto, maximo, onCerrar }) {
                   type="button"
                   onClick={() => setCorte(c.valor)}
                   aria-pressed={corte === c.valor}
-                  className={`rounded-full px-4 py-2 text-sm transition-colors ${corte === c.valor ? 'bg-ink text-white' : 'bg-mist text-ink hover:bg-porcelain'}`}
+                  className={`min-h-10 rounded-full px-4 py-2 text-sm transition-colors ${corte === c.valor ? 'bg-ink text-white' : 'bg-mist text-ink hover:bg-porcelain'}`}
                 >
                   {c.texto}
                 </button>
@@ -129,9 +125,10 @@ function ModalAgregar({ producto, maximo, onCerrar }) {
             variante="primario"
             tamano="lg"
             className="flex-1"
+            data-autofocus
             onClick={() => {
               agregar(producto, { cantidad, corte, nota });
-              onCerrar(true);
+              onCerrar(true, `${cantidad} ${producto.nombre} agregado al pedido`);
             }}
           >
             Agregar · {soles(producto.precio * cantidad)}
@@ -140,8 +137,7 @@ function ModalAgregar({ producto, maximo, onCerrar }) {
             Cancelar
           </Boton>
         </div>
-      </div>
-    </div>
+    </Dialogo>
   );
 }
 
@@ -160,7 +156,7 @@ function TarjetaProducto({ producto, esHoy, onAgregar, enCarrito }) {
             <span className="titular text-[40px] text-ink/[0.07] sm:text-[56px] lg:text-[64px]">{palabra}</span>
           </div>
         )}
-        <span className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-[10px] sm:top-3 sm:left-3 sm:px-3 sm:text-[11px] font-medium tracking-[0.04em] uppercase ${estado.clase}`}>{estado.texto}</span>
+        <span className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-xs font-medium tracking-[0.03em] uppercase sm:top-3 sm:left-3 sm:px-3 ${estado.clase}`}>{estado.texto}</span>
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <h3 className="text-[15px] leading-snug font-medium text-ink">{producto.nombre}</h3>
@@ -177,6 +173,27 @@ function TarjetaProducto({ producto, esHoy, onAgregar, enCarrito }) {
   );
 }
 
+// Esqueleto de carga: reserva el espacio de la cuadrícula para que la página no salte al llegar los datos
+function CatalogoCargando() {
+  return (
+    <div className="mt-16" aria-busy="true" aria-label="Cargando catálogo">
+      <div className="mb-6 h-10 w-64 animate-pulse bg-mist" />
+      <div className="grid grid-cols-2 gap-px lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="bg-mist">
+            <div className="aspect-[4/3] animate-pulse bg-porcelain/60" />
+            <div className="space-y-3 p-4 sm:p-5">
+              <div className="h-4 w-3/4 animate-pulse bg-porcelain" />
+              <div className="h-3 w-1/2 animate-pulse bg-porcelain" />
+              <div className="h-11 animate-pulse bg-porcelain" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const PASOS = [
   { titulo: 'Elige día y productos', texto: 'Mira lo que queda en tiempo real y arma tu pedido hasta con 7 días de anticipación.' },
   { titulo: 'Paga en línea', texto: 'Con tarjeta o Yape. Separamos tus productos mientras completas el pago.' },
@@ -189,6 +206,7 @@ export default function Catalogo() {
   const [error, setError] = useState('');
   const [agregando, setAgregando] = useState(null);
   const [aviso, setAviso] = useState('');
+  const [anuncio, setAnuncio] = useState('');
   const fecha = carrito.fecha;
   const hoy = hoyLima();
 
@@ -237,7 +255,7 @@ export default function Catalogo() {
                 setAviso(carrito.items.length ? 'Cambiaste el día: revisa que lo de tu carrito siga disponible.' : '');
               }}
               aria-pressed={d === fecha}
-              className={`shrink-0 rounded-full px-5 py-2.5 text-sm whitespace-nowrap transition-colors ${d === fecha ? 'bg-ink text-white' : 'bg-mist text-ink hover:bg-porcelain'}`}
+              className={`min-h-11 shrink-0 rounded-full px-5 py-2.5 text-sm whitespace-nowrap transition-colors ${d === fecha ? 'bg-ink text-white' : 'bg-mist text-ink hover:bg-porcelain'}`}
             >
               {etiquetaDia(d)}
             </button>
@@ -254,7 +272,7 @@ export default function Catalogo() {
             {error}
           </Aviso>
         )}
-        {!catalogo && !error && <p className="mt-10 text-charcoal">Cargando catálogo…</p>}
+        {!catalogo && !error && <CatalogoCargando />}
 
         {catalogo?.categorias.map((categoria) => (
           <section key={categoria.id} className="mt-16">
@@ -278,7 +296,7 @@ export default function Catalogo() {
           <ol className="mt-12 grid gap-px bg-porcelain md:grid-cols-3">
             {PASOS.map((p, i) => (
               <li key={p.titulo} className="bg-white p-8 md:p-10">
-                <span className="titular text-6xl text-maiz">{String(i + 1).padStart(2, '0')}</span>
+                <span className="titular text-6xl text-maiz-oscuro" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <h3 className="mt-6 text-lg font-medium">{p.titulo}</h3>
                 <p className="mt-2 text-charcoal">{p.texto}</p>
               </li>
@@ -287,7 +305,7 @@ export default function Catalogo() {
         </div>
       </section>
 
-      <section className="bg-ink text-white">
+      <section className="sobre-oscuro bg-ink text-white">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-28">
           <div>
             <p className="etiqueta text-maiz">Atención de siempre</p>
@@ -307,7 +325,7 @@ export default function Catalogo() {
       </section>
 
       {carrito.unidades > 0 && (
-        <div className="sticky bottom-0 z-20 border-t border-ink bg-ink text-white">
+        <div className="sobre-oscuro sticky bottom-0 z-20 border-t border-ink bg-ink pb-[env(safe-area-inset-bottom)] text-white">
           <Link to="/carrito" className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 text-sm font-medium tracking-[0.06em] uppercase sm:px-6">
             <span>
               Tu pedido · {carrito.unidades} {carrito.unidades === 1 ? 'producto' : 'productos'}
@@ -317,7 +335,21 @@ export default function Catalogo() {
         </div>
       )}
 
-      {agregando && <ModalAgregar producto={agregando} maximo={Math.min(50, agregando.disponible - carrito.enCarrito(agregando.id))} onCerrar={() => setAgregando(null)} />}
+      {agregando && (
+        <ModalAgregar
+          producto={agregando}
+          maximo={Math.min(50, agregando.disponible - carrito.enCarrito(agregando.id))}
+          onCerrar={(_agregado, mensaje) => {
+            setAgregando(null);
+            if (mensaje) setAnuncio(mensaje);
+          }}
+        />
+      )}
+
+      {/* Anuncio para lectores de pantalla al agregar al pedido */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {anuncio}
+      </p>
     </div>
   );
 }

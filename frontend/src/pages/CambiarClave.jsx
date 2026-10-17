@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { INICIO_POR_ROL, useAuth } from '../context/AuthContext';
 import { mensajeError } from '../lib/api';
-import { Aviso, Boton, Campo, claseInput, erroresPorCampo } from '../components/ui';
+import { Aviso, Boton, Campo, claseInput, erroresPorCampo, useEnfocarError } from '../components/ui';
 
 export default function CambiarClave() {
   const { usuario, iniciarSesion } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ actual: '', nueva: '', repetir: '' });
   const [errores, setErrores] = useState({});
+  useEnfocarError(errores);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 

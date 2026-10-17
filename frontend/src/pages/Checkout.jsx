@@ -4,7 +4,7 @@ import { api, mensajeError, soles } from '../lib/api';
 import { fechaLarga } from '../lib/fechas';
 import { textoCorte, useCarrito } from '../context/CarritoContext';
 import { useAuth } from '../context/AuthContext';
-import { Aviso, Boton, Campo, Tarjeta, claseInput, erroresPorCampo } from '../components/ui';
+import { Aviso, Boton, Campo, Tarjeta, claseInput, erroresPorCampo, useEnfocarError } from '../components/ui';
 
 // CU04: elegir hora de recojo, datos de comprobante y confirmar para pagar
 export default function Checkout() {
@@ -17,6 +17,7 @@ export default function Checkout() {
   const [nota, setNota] = useState('');
   const [acepta, setAcepta] = useState(false);
   const [errores, setErrores] = useState({});
+  useEnfocarError(errores);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const creado = useRef(false);
@@ -113,7 +114,7 @@ export default function Checkout() {
                   setHora(h);
                   setErrores((e) => ({ ...e, hora: undefined }));
                 }}
-                className={`rounded-sm border py-2 text-sm ${hora === h ? 'border-ink bg-ink font-medium text-white' : 'border-stone-300 bg-white hover:bg-mist'}`}
+                className={`min-h-11 rounded-sm border py-2 text-sm tabular-nums ${hora === h ? 'border-ink bg-ink font-medium text-white' : 'border-steel bg-white hover:bg-mist'}`}
               >
                 {h}
               </button>

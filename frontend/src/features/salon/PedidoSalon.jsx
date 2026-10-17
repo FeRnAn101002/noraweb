@@ -5,6 +5,7 @@ import { obtenerSocket } from '../../lib/socket';
 import { minutosDesde } from '../../lib/avisos';
 import { CORTES, textoCorte } from '../../context/CarritoContext';
 import { Aviso, Boton, Campo, Insignia, claseInput } from '../../components/ui';
+import Dialogo from '../../components/Dialogo';
 import AvisosSalon from './AvisosSalon';
 
 const ESTADO_COMANDA = {
@@ -15,14 +16,12 @@ const ESTADO_COMANDA = {
   ANULADA: { texto: 'Anulada', color: 'rojo' },
 };
 
+// Los diálogos del salón usan el modal accesible común (foco atrapado, Escape, retorno del foco)
 function Modal({ titulo, children, onCerrar }) {
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-label={titulo} onClick={onCerrar}>
-      <div className="w-full max-w-md rounded-none bg-white p-5 sm:rounded-none" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-xl">{titulo}</h2>
-        {children}
-      </div>
-    </div>
+    <Dialogo titulo={titulo} onCerrar={onCerrar}>
+      {children}
+    </Dialogo>
   );
 }
 
@@ -35,7 +34,7 @@ function SelectorCorte({ valor, onChange }) {
           type="button"
           onClick={() => onChange(c.valor)}
           aria-pressed={valor === c.valor}
-          className={`rounded-full border px-3 py-1 text-xs ${valor === c.valor ? 'border-ink bg-ink text-white' : 'border-stone-300 bg-white'}`}
+          className={`min-h-10 rounded-full border px-4 py-2 text-sm ${valor === c.valor ? 'border-ink bg-ink text-white' : 'border-steel bg-white hover:bg-mist'}`}
         >
           {c.texto}
         </button>
@@ -69,7 +68,7 @@ function ModalAnular({ item, onListo, onCerrar }) {
         )}
         <Campo etiqueta="Motivo" error={error}>
           <input
-            autoFocus
+            data-autofocus
             value={motivo}
             onChange={(e) => {
               setMotivo(e.target.value);
@@ -149,7 +148,7 @@ function ModalMesas({ titulo, pedido, multiple, onElegir, onCerrar }) {
                   key={m.id}
                   onClick={() => (multiple ? setElegidas((e) => (e.includes(m.id) ? e.filter((x) => x !== m.id) : [...e, m.id])) : onElegir([m.id]))}
                   aria-pressed={elegidas.includes(m.id)}
-                  className={`rounded-sm border-2 py-3 text-lg font-bold ${elegidas.includes(m.id) ? 'border-ink bg-porcelain' : 'border-stone-300'}`}
+                  className={`rounded-sm border-2 py-3 text-lg font-bold ${elegidas.includes(m.id) ? 'border-ink bg-porcelain' : 'border-steel hover:bg-mist'}`}
                 >
                   {m.numero}
                 </button>
@@ -452,7 +451,7 @@ function SepararMesa({ pedido, onSeparar }) {
   return (
     <div className="mt-3 grid grid-cols-4 gap-2">
       {mesas.map((m) => (
-        <button key={m.id} onClick={() => onSeparar(m.id)} className="rounded-sm border-2 border-stone-300 py-3 text-lg font-bold">
+        <button key={m.id} onClick={() => onSeparar(m.id)} className="rounded-sm border-2 border-steel py-3 text-lg font-bold hover:bg-mist">
           {m.numero}
         </button>
       ))}

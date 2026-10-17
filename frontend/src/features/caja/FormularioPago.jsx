@@ -62,7 +62,7 @@ function Chips({ opciones, valor, onChange }) {
           type="button"
           onClick={() => onChange(o.valor)}
           aria-pressed={valor === o.valor}
-          className={`rounded-sm border px-3 py-1.5 text-sm ${valor === o.valor ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300 bg-white hover:bg-mist'}`}
+          className={`min-h-10 rounded-sm border px-3 py-1.5 text-sm ${valor === o.valor ? 'border-ink bg-ink text-white' : 'border-steel bg-white hover:bg-mist'}`}
         >
           {o.texto}
         </button>
