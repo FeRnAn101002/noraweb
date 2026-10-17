@@ -6,28 +6,32 @@
 @import "@fontsource/barlow-condensed/900.css";
 
 /*
- * Sistema visual de NoraWeb
- * - Lienzo blanco y superficies neutras planas: sin sombras ni degradados; las capas se separan con
- *   reglas de 1px y cambios de superficie.
- * - Tinta casi negra para texto, iconos, bordes de acción y botones principales.
- * - Un solo acento: el dorado del maíz, usado con moderación (marca, corte del pastel, gráficos).
+ * Sistema visual de NoraWeb, tomado del logo real del negocio (óvalo verde con tres choclos)
+ * - Amarillo choclo para las superficies que llaman la atención (portada, botón principal).
+ * - Verde chacra oscuro para texto, botones y secciones de contraste; verde panca como acento vivo.
+ * - Lienzo crema cálido, como el fondo del logo, en lugar de blanco puro.
  * - Titulares en Barlow Condensed pesada y en mayúsculas; interfaz en Inter.
- * - Tarjetas de esquina recta; botones e inputs con 2px; píldoras solo para insignias y filtros.
+ * - Formas suaves como el óvalo del logo: botones en píldora y tarjetas con esquinas redondeadas.
  */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
 
-  --color-ink: #131317;
-  --color-ink-soft: #2b2b31;
-  --color-charcoal: #40464b;
-  --color-steel: #949494;
-  --color-mist: #f8f8f8;
-  --color-porcelain: #f1efee;
-  --color-maiz: #d99a0b; /* solo sobre fondos oscuros o decorativo: 2.4:1 sobre blanco */
-  --color-maiz-oscuro: #8f6200; /* dorado para texto y gráficos sobre fondos claros: 5.4:1 sobre blanco */
-  --color-maiz-soft: #fbf1d6;
-  --color-maiz-deep: #7a4f00;
+  /* Los nombres se mantienen para no tocar cada pantalla: "ink" es ahora el verde chacra casi negro */
+  --color-ink: #1c2e14; /* texto y botones: 13.9:1 sobre crema */
+  --color-ink-soft: #2b4520;
+  --color-charcoal: #4b5643; /* texto secundario: 7.4:1 sobre crema */
+  --color-steel: #8c937f; /* bordes de campos: 3.2:1 sobre blanco */
+  --color-mist: #fbf3e2;
+  --color-porcelain: #f3e6c4;
+  --color-crema: #fffaf0; /* lienzo */
+  --color-maiz: #f9c319; /* amarillo choclo del logo: superficies y fondos; texto verde encima (8.9:1) */
+  --color-maiz-oscuro: #7a5a00; /* dorado para texto y gráficos sobre fondos claros: 6.1:1 */
+  --color-maiz-soft: #fff0bf;
+  --color-maiz-deep: #6b4c00;
+  --color-panca: #86ca32; /* verde de las hojas del choclo: acento vivo, siempre con texto oscuro */
+  --color-panca-oscuro: #3b6728;
+  --color-chacra: #24401a; /* secciones oscuras */
 }
 
 @layer base {
@@ -42,7 +46,7 @@
     }
   }
   body {
-    @apply bg-white text-ink antialiased;
+    @apply bg-crema text-ink antialiased;
     font-feature-settings: "cv11", "ss01";
   }
 
@@ -99,6 +103,116 @@
   text-transform: uppercase;
   line-height: 0.88;
   letter-spacing: 0.015em;
+}
+
+/*
+ * Movimiento: la portada al cargar, la cinta de productos, el sello que gira y las fotos de "Nuestra historia"
+ * al entrar en vista. El resto responde a una acción (presionar, agregar, cambiar). Todo se detiene con
+ * movimiento reducido.
+ */
+@theme {
+  --ease-salida: cubic-bezier(0.2, 0, 0, 1);
+  --animate-revelar-foto: revelar-foto 1100ms var(--ease-salida) both;
+  --animate-asentar-foto: asentar-foto 1800ms var(--ease-salida) both;
+  --animate-subir-linea: subir-linea 700ms var(--ease-salida) both;
+  --animate-aparecer: aparecer 420ms var(--ease-salida) both;
+  --animate-latido: latido 2s ease-out infinite;
+  --animate-cinta: cinta 38s linear infinite;
+  --animate-girar: girar 24s linear infinite;
+  --animate-flotar: flotar 6s ease-in-out infinite;
+  --animate-rebote: rebote 450ms var(--ease-salida);
+}
+
+@keyframes revelar-foto {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes asentar-foto {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes subir-linea {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cinta {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+}
+@keyframes rebote {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes latido {
+  0% {
+    box-shadow: 0 0 0 0 rgb(134 202 50 / 0.7);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 10px rgb(134 202 50 / 0);
+  }
+}
+
+/* Fotos que se revelan al entrar en vista: ocultas solo si la persona acepta movimiento */
+@media (prefers-reduced-motion: no-preference) {
+  [data-revelar]:not([data-visible="true"]) [data-foto] {
+    clip-path: inset(0 0 0 100%);
+  }
+  [data-revelar][data-visible="true"] [data-foto] {
+    animation: var(--animate-revelar-foto);
+    animation-delay: calc(var(--orden, 0) * 120ms);
+  }
+  [data-revelar]:not([data-visible="true"]) [data-marcador] {
+    opacity: 0;
+  }
+  [data-revelar][data-visible="true"] [data-marcador] {
+    animation: var(--animate-aparecer);
+    animation-delay: calc(500ms + var(--orden, 0) * 110ms);
+  }
 }
 
 /* Movimiento reducido: sin animaciones ni transiciones si la persona lo pidió en su sistema */

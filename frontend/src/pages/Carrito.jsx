@@ -3,6 +3,7 @@ import { soles } from '../lib/api';
 import { etiquetaDia } from '../lib/fechas';
 import { claveItem, textoCorte, useCarrito } from '../context/CarritoContext';
 import { Boton, Tarjeta } from '../components/ui';
+import { fotoProducto } from '../lib/fotos';
 
 // CU03: gestionar carrito de compras
 export default function Carrito() {
@@ -40,7 +41,7 @@ export default function Carrito() {
             return (
               <li key={clave} className="flex flex-wrap items-center gap-3 p-4">
                 <div className="grid h-14 w-16 shrink-0 place-items-center overflow-hidden rounded-sm bg-maiz-soft text-ink" aria-hidden="true">
-                  {i.imagenUrl ? <img src={i.imagenUrl} alt="" className="h-full w-full object-cover" /> : i.nombre.charAt(0)}
+                  {fotoProducto(i) ? <img src={fotoProducto(i)} alt="" className="h-full w-full object-cover" /> : i.nombre.charAt(0)}
                 </div>
                 <div className="min-w-40 flex-1">
                   <p className="font-medium">{i.nombre}</p>

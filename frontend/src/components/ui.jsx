@@ -3,10 +3,11 @@
 import { Children, cloneElement, isValidElement, useEffect, useId, useRef } from 'react';
 
 const VARIANTES = {
-  primario: 'bg-ink text-white hover:bg-ink-soft active:bg-black disabled:bg-stone-300 disabled:text-white',
+  primario: 'bg-ink text-white hover:bg-ink-soft active:bg-chacra disabled:bg-stone-300 disabled:text-white',
   secundario: 'border border-ink bg-white text-ink hover:bg-mist active:bg-porcelain disabled:border-stone-300 disabled:text-stone-500',
   peligro: 'border border-red-700 bg-white text-red-700 hover:bg-red-50 active:bg-red-100',
   fantasma: 'text-charcoal hover:bg-mist hover:text-ink active:bg-porcelain',
+  choclo: 'bg-maiz text-ink hover:bg-[#ffd23f] active:bg-maiz disabled:bg-stone-200 disabled:text-stone-500',
 };
 
 // Alturas mínimas táctiles: 40px (sm), 44px (md) y 48px (lg)
@@ -19,7 +20,7 @@ const TAMANOS = {
 export function Boton({ variante = 'secundario', tamano = 'md', className = '', ...props }) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-sm font-medium tracking-[0.06em] uppercase transition-colors duration-150 disabled:cursor-not-allowed ${VARIANTES[variante]} ${TAMANOS[tamano]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-[0.06em] uppercase transition-[background-color,color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 ${VARIANTES[variante]} ${TAMANOS[tamano]} ${className}`}
       {...props}
     />
   );
@@ -67,7 +68,7 @@ export function Campo({ etiqueta, error, ayuda, children, className = '' }) {
 
 // 16px en celular evita el zoom automático de iOS al tocar el campo; borde con 3:1 de contraste (WCAG 1.4.11)
 export const claseInput =
-  'w-full rounded-sm border border-steel bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-stone-500 aria-[invalid=true]:border-red-700 focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none sm:text-sm';
+  'w-full rounded-lg border border-steel bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-stone-500 aria-[invalid=true]:border-red-700 focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none sm:text-sm';
 
 /**
  * Tras un envío fallido, lleva el foco al primer campo con error (con errores en línea ya visibles).
@@ -101,7 +102,7 @@ export function Aviso({ tipo = 'info', children, className = '' }) {
 }
 
 export function Tarjeta({ className = '', ...props }) {
-  return <section className={`border border-stone-200 bg-white p-5 sm:p-6 ${className}`} {...props} />;
+  return <section className={`rounded-2xl border border-porcelain bg-white p-5 sm:p-6 ${className}`} {...props} />;
 }
 
 export function Insignia({ color = 'stone', children }) {
@@ -110,7 +111,7 @@ export function Insignia({ color = 'stone', children }) {
     tinta: 'bg-ink text-white',
     verde: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
     rojo: 'bg-red-50 text-red-800 ring-1 ring-red-200',
-    ambar: 'bg-maiz-soft text-maiz-deep ring-1 ring-maiz/30',
+    ambar: 'bg-maiz-soft text-maiz-deep ring-1 ring-maiz/60',
     azul: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200',
     violeta: 'bg-violet-50 text-violet-800 ring-1 ring-violet-200',
   };

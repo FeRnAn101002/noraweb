@@ -15,8 +15,8 @@ const ENLACES = [
 ];
 
 const claseNav = ({ isActive }) =>
-  `relative py-1 text-[13px] tracking-[0.08em] whitespace-nowrap uppercase transition-colors ${
-    isActive ? 'text-ink after:absolute after:inset-x-0 after:-bottom-[19px] after:h-0.5 after:bg-ink' : 'text-charcoal hover:text-ink'
+  `inline-flex min-h-10 items-center rounded-full px-3.5 text-[13px] font-medium tracking-[0.08em] whitespace-nowrap uppercase transition-colors duration-150 ${
+    isActive ? 'bg-maiz text-ink' : 'text-charcoal hover:bg-mist hover:text-ink'
   }`;
 
 function Icono({ children, ...props }) {
@@ -44,8 +44,8 @@ function EnlacesNav({ enlaces }) {
 function ColumnaPie({ titulo, children }) {
   return (
     <div>
-      <p className="etiqueta mb-4 text-ink">{titulo}</p>
-      <ul className="space-y-1 text-sm text-charcoal [&_a]:inline-block [&_a]:py-2.5">{children}</ul>
+      <p className="etiqueta mb-4 text-maiz">{titulo}</p>
+      <ul className="space-y-1 text-sm text-white/80 [&_a]:inline-block [&_a]:py-2.5 [&_a]:transition-colors [&_a:hover]:text-white">{children}</ul>
     </div>
   );
 }
@@ -71,19 +71,20 @@ export default function Layout() {
         Saltar al contenido
       </a>
       {!esPersonal && (
-        <div className="bg-porcelain px-4 py-2 text-center text-xs text-ink print:hidden">
+        <div className="sobre-oscuro bg-chacra px-4 py-2 text-center text-xs text-white print:hidden">
+          <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-panca align-middle" aria-hidden="true" />
           Pide con anticipación y recoge sin hacer cola · Atendemos de {horario} en Pachía, Tacna
         </div>
       )}
 
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white print:hidden">
-        <div className="mx-auto grid h-[72px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6">
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Principal">
+      <header className="sticky top-0 z-20 border-b border-porcelain bg-crema/95 backdrop-blur print:hidden">
+        <div className="mx-auto grid h-[78px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6">
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
             <EnlacesNav enlaces={enlaces} />
           </nav>
           <div className="md:hidden" />
 
-          <Link to="/" aria-label="Pastel de Choclo Nora, inicio">
+          <Link to="/" aria-label="Pastel de Choclo y Humitas Nora, inicio" className="rounded-full transition-transform duration-200 hover:-rotate-2 hover:scale-105">
             <Marca />
           </Link>
 
@@ -91,14 +92,14 @@ export default function Layout() {
             {usuario ? (
               <>
                 <span className="mr-2 hidden text-[13px] text-charcoal lg:inline">{usuario.nombres}</span>
-                <button onClick={cerrarSesion} className="grid h-11 w-11 place-items-center rounded-full hover:bg-mist active:bg-porcelain" aria-label="Cerrar sesión" title="Cerrar sesión">
+                <button onClick={cerrarSesion} className="grid h-11 w-11 place-items-center rounded-full hover:bg-porcelain active:bg-maiz-soft" aria-label="Cerrar sesión" title="Cerrar sesión">
                   <Icono>
                     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
                   </Icono>
                 </button>
               </>
             ) : (
-              <Link to="/ingresar" className="grid h-11 w-11 place-items-center rounded-full hover:bg-mist active:bg-porcelain" aria-label="Ingresar a mi cuenta" title="Ingresar">
+              <Link to="/ingresar" className="grid h-11 w-11 place-items-center rounded-full hover:bg-porcelain active:bg-maiz-soft" aria-label="Ingresar a mi cuenta" title="Ingresar">
                 <Icono>
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
@@ -106,13 +107,14 @@ export default function Layout() {
               </Link>
             )}
             {!esPersonal && (
-              <Link to="/carrito" className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-mist active:bg-porcelain" aria-label={`Carrito, ${unidades} productos`}>
+              <Link to="/carrito" className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-porcelain active:bg-maiz-soft" aria-label={`Carrito, ${unidades} productos`}>
                 <Icono>
                   <path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8Z" />
                   <path d="M9 8V6a3 3 0 0 1 6 0v2" />
                 </Icono>
                 {unidades > 0 && (
-                  <span aria-hidden="true" className="absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] leading-none font-semibold text-white tabular-nums">
+                  // La clave cambia con la cantidad: el contador rebota cada vez que agregas algo
+                  <span key={unidades} aria-hidden="true" className="absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-maiz px-1 text-[11px] leading-none font-bold text-ink tabular-nums ring-2 ring-crema motion-safe:animate-rebote">
                     {unidades}
                   </span>
                 )}
@@ -122,7 +124,7 @@ export default function Layout() {
         </div>
 
         {enlaces.length > 0 && (
-          <nav className="flex gap-6 overflow-x-auto border-t border-stone-200 px-4 [scrollbar-width:none] md:hidden [&>a]:py-3 [&>a]:after:bottom-0" aria-label="Principal (móvil)">
+          <nav className="flex gap-1 overflow-x-auto border-t border-porcelain px-3 py-1.5 [scrollbar-width:none] md:hidden" aria-label="Principal (móvil)">
             <EnlacesNav enlaces={enlaces} />
           </nav>
         )}
@@ -132,45 +134,45 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-stone-200 bg-white print:hidden">
+      <footer className="sobre-oscuro bg-chacra text-white print:hidden">
         {/* El personal ve solo la barra inferior; los clientes, el pie completo de la tienda */}
         <div className={`mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1.2fr] ${esPersonal ? 'hidden' : ''}`}>
           <div className="space-y-4">
             <Marca />
-            <p className="max-w-xs text-sm text-charcoal">
-              Pastel de choclo y humitas hechos cada madrugada con la receta de la familia y el choclo de Pachía.
+            <p className="max-w-xs text-sm text-white/80">
+              Pastel de choclo y humitas hechos cada madrugada en Pachía con la receta de doña Nora, desde 1993.
             </p>
           </div>
           <ColumnaPie titulo="Tienda">
             <li>
-              <Link to="/" className="hover:text-ink">
+              <Link to="/">
                 Catálogo del día
               </Link>
             </li>
             <li>
-              <Link to="/carrito" className="hover:text-ink">
+              <Link to="/carrito">
                 Carrito
               </Link>
             </li>
             <li>
-              <Link to="/pedidos" className="hover:text-ink">
+              <Link to="/pedidos">
                 Mis pedidos
               </Link>
             </li>
           </ColumnaPie>
           <ColumnaPie titulo="Ayuda">
             <li>
-              <a href="/#como-funciona" className="hover:text-ink">
+              <a href="/#como-funciona">
                 Cómo funciona
               </a>
             </li>
             <li>
-              <Link to="/terminos" className="hover:text-ink">
+              <Link to="/terminos">
                 Términos y condiciones
               </Link>
             </li>
             <li>
-              <Link to="/privacidad" className="hover:text-ink">
+              <Link to="/privacidad">
                 Política de privacidad
               </Link>
             </li>
@@ -181,20 +183,20 @@ export default function Layout() {
             {negocio?.telefono && <li>{negocio.telefono}</li>}
             {negocio?.email && (
               <li>
-                <a href={`mailto:${negocio.email}`} className="hover:text-ink">
+                <a href={`mailto:${negocio.email}`}>
                   {negocio.email}
                 </a>
               </li>
             )}
           </ColumnaPie>
         </div>
-        <div className={esPersonal ? '' : 'border-t border-stone-200'}>
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-charcoal sm:px-6">
+        <div className={esPersonal ? '' : 'border-t border-white/15'}>
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-white/75 sm:px-6">
             <span>
               © {new Date().getFullYear()} {negocio?.razonSocial || negocio?.nombre || 'Pastel de Choclo y Humitas Nora'}
               {negocio?.ruc && ` · RUC ${negocio.ruc}`} · Precios incluyen IGV
             </span>
-            <Link to="/libro-reclamaciones" className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 py-2 font-medium tracking-[0.06em] text-ink uppercase hover:bg-mist">
+            <Link to="/libro-reclamaciones" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/70 px-4 py-2 font-medium tracking-[0.06em] text-white uppercase transition-colors hover:bg-white hover:text-ink">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" strokeLinejoin="round" />
                 <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" strokeLinejoin="round" />
