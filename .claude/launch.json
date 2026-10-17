@@ -10,7 +10,7 @@
     {
       "name": "noraweb-web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "frontend"],
+      "runtimeArgs": ["run", "dev:lan", "--prefix", "frontend"],
       "port": 5173
     }
   ]

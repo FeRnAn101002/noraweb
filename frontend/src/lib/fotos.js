@@ -14,6 +14,11 @@ import local768 from '../assets/fotos/local-pachia-768.webp';
 import local480 from '../assets/fotos/local-pachia-480.webp';
 import logo320 from '../assets/fotos/logo-nora-320.webp';
 import logo640 from '../assets/fotos/logo-nora-640.webp';
+import galeriaChoclo from '../assets/fotos/galeria-choclo.webp';
+import galeriaFuente from '../assets/fotos/galeria-fuente-entera.webp';
+import galeriaMesa from '../assets/fotos/galeria-mesa.webp';
+import galeriaFeria from '../assets/fotos/galeria-feria.webp';
+import galeriaMuralPeru from '../assets/fotos/galeria-mural-peru-mucho-gusto.webp';
 
 const srcset = (chica, grande, anchoChica, anchoGrande) => ({ src: chica, srcSet: `${chica} ${anchoChica}w, ${grande} ${anchoGrande}w` });
 
@@ -25,6 +30,20 @@ export const FOTOS = {
   mural: { ...srcset(mural560, mural960, 560, 960), ancho: 960, alto: 720, alt: 'Mural de doña Nora Casilla Maldonado sosteniendo una fuente de pastel de choclo, entre choclos' },
   local: { ...srcset(local480, local768, 480, 768), ancho: 768, alto: 758, alt: 'Entrada del local en Pachía con el letrero de Pastel de Choclo y Humitas Nora' },
 };
+
+// Galería: fotos propias del negocio, en el orden en que se muestran
+export const GALERIA = [
+  { src: portada1000, ancho: 1000, alto: 1250, alt: FOTOS.portada.alt, pie: 'Pastel de choclo dulce, con pasas' },
+  { src: galeriaFuente, ancho: 752, alto: 410, alt: 'Fuente entera de pastel de choclo recién horneada, con el sello de Nora', pie: 'La fuente entera, recién salida del horno' },
+  { src: humitasMesa900, ancho: 900, alto: 1125, alt: FOTOS.humitasMesa.alt, pie: 'Humitas en panca' },
+  { src: galeriaChoclo, ancho: 507, alto: 409, alt: 'Choclo de grano grande en primer plano', pie: 'Choclo del valle' },
+  { src: pastelSalado, ancho: 800, alto: 600, alt: 'Porción de pastel de choclo salado con pollo', pie: 'Pastel salado con pollo' },
+  { src: galeriaFeria, ancho: 1100, alto: 825, alt: 'Puesto de Pastel de Choclo y Humitas Nora en una feria, con su banderola', pie: 'Nuestro puesto en una feria gastronómica' },
+  { src: galeriaMesa, ancho: 432, alto: 788, alt: 'Porciones de pastel de choclo con choclo, maní y pasas en la mesa', pie: 'Lo que lleva el pastel' },
+  { src: mural960, ancho: 960, alto: 720, alt: FOTOS.mural.alt, pie: 'Mural en homenaje a doña Nora' },
+  { src: galeriaMuralPeru, ancho: 700, alto: 933, alt: 'Mural de una cocinera con mandil de Perú Mucho Gusto levantando una estatuilla', pie: 'Mural de Perú Mucho Gusto' },
+  { src: local768, ancho: 768, alto: 758, alt: FOTOS.local.alt, pie: 'Nuestro local en Pachía' },
+];
 
 // Foto según el nombre del producto (lo más específico primero). Bebidas: pendientes de foto propia.
 const POR_PRODUCTO = [

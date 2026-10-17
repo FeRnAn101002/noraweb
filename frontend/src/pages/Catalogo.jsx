@@ -6,7 +6,10 @@ import { etiquetaDia, fechaLarga, hoyLima, sumarDias } from '../lib/fechas';
 import { CORTES, useCarrito } from '../context/CarritoContext';
 import { Aviso, Boton, Campo, claseInput } from '../components/ui';
 import Dialogo from '../components/Dialogo';
-import { FOTOS, fotoProducto } from '../lib/fotos';
+import Galeria from '../components/Galeria';
+import { FOTOS, GALERIA, fotoProducto } from '../lib/fotos';
+import { REDES, useAtencion, useNegocio } from '../lib/negocio';
+import { useInclinacion, useMagnetico, useParallax } from '../lib/puntero';
 import { useRevelar } from '../lib/useRevelar';
 
 const DIAS_VISIBLES = 8; // hoy + 7 (RN04)
@@ -68,7 +71,7 @@ const nombreCorto = (nombre) => nombre.replace(/^Pastel de choclo/i, 'Pastel');
 // Sello giratorio con el año de fundación (decorativo: el dato también está en el texto)
 function SelloDesde() {
   return (
-    <div className="pointer-events-none absolute -top-4 -left-4 h-28 w-28 sm:-left-8 sm:h-36 sm:w-36" aria-hidden="true">
+    <div className="pointer-events-none absolute -top-4 -left-4 h-28 w-28 transition-transform duration-500 ease-[var(--ease-salida)] [transform:translate3d(calc(var(--px,0)*26px),calc(var(--py,0)*26px),0)] sm:-left-8 sm:h-36 sm:w-36" aria-hidden="true">
       <svg viewBox="0 0 120 120" className="h-full w-full motion-safe:animate-girar">
         <defs>
           <path id="circulo-sello" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
@@ -101,6 +104,8 @@ function ChocloFlotante({ className = '' }) {
 
 function Hero({ catalogo, fecha, hoy }) {
   const foto = FOTOS.portada;
+  const parallax = useParallax();
+  const iman = useMagnetico(0.35);
   // Cada línea del titular sube desde su propia máscara, una tras otra
   const linea = (texto, orden) => (
     <span className="block overflow-hidden pb-[0.06em]">
@@ -111,9 +116,9 @@ function Hero({ catalogo, fecha, hoy }) {
   );
 
   return (
-    <section className="relative overflow-hidden bg-maiz text-ink">
+    <section {...parallax} className="relative overflow-hidden bg-maiz text-ink">
       {/* Granos de choclo de fondo, muy suaves */}
-      <div className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(ellipse_at_center,#fff_0_38%,transparent_40%)] [background-size:26px_32px]" aria-hidden="true" />
+      <div className="pointer-events-none absolute -inset-4 opacity-[0.18] transition-transform duration-700 ease-[var(--ease-salida)] [transform:translate3d(calc(var(--px,0)*-8px),calc(var(--py,0)*-8px),0)] [background-image:radial-gradient(ellipse_at_center,#fff_0_38%,transparent_40%)] [background-size:26px_32px]" aria-hidden="true" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-10 pb-14 sm:px-6 md:grid-cols-[1.15fr_1fr] md:gap-12 md:pt-16 md:pb-20">
         <div>
@@ -130,8 +135,9 @@ function Hero({ catalogo, fecha, hoy }) {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3 motion-safe:animate-aparecer" style={{ animationDelay: '600ms' }}>
             <a
+              {...iman}
               href="#catalogo"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-chacra px-7 text-sm font-semibold tracking-[0.06em] text-white uppercase transition-[background-color,transform] duration-150 hover:bg-ink-soft active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-chacra px-7 text-sm font-semibold tracking-[0.06em] text-white uppercase transition-[background-color,transform,scale] duration-300 ease-[var(--ease-salida)] [transform:translate(var(--tx,0px),var(--ty,0px))] hover:bg-ink-soft active:scale-[0.98]"
             >
               Pedir ahora
             </a>
@@ -148,7 +154,7 @@ function Hero({ catalogo, fecha, hoy }) {
         </div>
 
         {/* Foto en óvalo, como el logo, con el sello y un choclo que flota */}
-        <div className="relative mx-auto w-full max-w-[420px] md:max-w-[480px]">
+        <div className="relative mx-auto w-full max-w-[420px] transition-transform duration-500 ease-[var(--ease-salida)] [transform:translate3d(calc(var(--px,0)*-14px),calc(var(--py,0)*-14px),0)] md:max-w-[480px]">
           <div className="aspect-[4/5] overflow-hidden rounded-[50%] bg-maiz-soft shadow-[0_30px_60px_-25px_rgb(36_64_26/0.55)] ring-[10px] ring-crema motion-safe:animate-revelar-foto">
             <img
               src={foto.src}
@@ -162,7 +168,9 @@ function Hero({ catalogo, fecha, hoy }) {
             />
           </div>
           <SelloDesde />
-          <ChocloFlotante className="absolute -right-2 -bottom-6 h-32 w-20 sm:-right-6 sm:h-40 sm:w-24" />
+          <span className="absolute -right-2 -bottom-6 transition-transform duration-500 ease-[var(--ease-salida)] [transform:translate3d(calc(var(--px,0)*34px),calc(var(--py,0)*34px),0)] sm:-right-6">
+            <ChocloFlotante className="block h-32 w-20 sm:h-40 sm:w-24" />
+          </span>
         </div>
       </div>
     </section>
@@ -292,6 +300,180 @@ function MapaDeCortes() {
   );
 }
 
+// Reconocimientos y notas de prensa verificadas (enlaces a las publicaciones originales)
+const HITOS = [
+  { titulo: 'Mistura', texto: 'Doña Nora representó a Tacna en la feria gastronómica Mistura, en Lima.' },
+  { titulo: 'Perú, Mucho Gusto', texto: 'Participó en la feria de PromPerú realizada en Tacna.' },
+  { titulo: 'Más de 30 años', texto: 'Preparando pastel de choclo en Pachía desde 1993.' },
+];
+
+const PRENSA = [
+  { medio: 'El Comercio', titular: '¿A qué sabe Tacna?: 20 sabores de la heroica ciudad del Perú', anio: '2017', url: 'https://elcomercio.pe/gastronomia/ferias/tacna-20-sabores-heroica-ciudad-peru-418238-noticia/' },
+  { medio: 'Perú21', titular: 'Tacna: Del picante a la tacneña al pastel de choclo', url: 'https://peru21.pe/cultura/tacna-picante-tacnena-pastel-choclo-75287-noticia/' },
+  { medio: 'El Trinche', titular: 'El sabor de Tacna: una guía que va más allá del picante', url: 'https://www.eltrinche.com/el-sabor-de-tacna-una-guia-que-va-mas-alla-del-picante/' },
+  { medio: 'Diario Correo', titular: 'Adiós Norita. Gracias Norita', anio: '2021', url: 'https://diariocorreo.pe/gastronomia/adios-norita-gracias-norita-tacna-pastel-de-choclo-humitas-noticia/' },
+  { medio: 'Mistura 2014', titular: 'Pastel de choclo de la Sra. Nora Casilla (Tacna), video para Mistura', anio: '2014', url: 'https://www.youtube.com/watch?v=IEjmSUUH0xE' },
+];
+
+function FotoInclinable({ foto, className = '' }) {
+  const inclinacion = useInclinacion(5);
+  return (
+    <figure
+      {...inclinacion}
+      className={`group relative overflow-hidden rounded-3xl transition-transform duration-300 ease-[var(--ease-salida)] [transform:perspective(900px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] ${className}`}
+    >
+      <img src={foto.src} srcSet={foto.srcSet} sizes="(min-width: 768px) 40vw, 100vw" width={foto.ancho} height={foto.alto} alt={foto.alt} loading="lazy" className="h-full w-full object-cover" />
+      <span
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(circle_at_var(--mx,50%)_var(--my,50%),rgb(255_255_255/0.25),transparent_45%)]"
+        aria-hidden="true"
+      />
+      {foto.pie && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-chacra/85 to-transparent px-4 pt-10 pb-3 text-sm text-white">{foto.pie}</figcaption>}
+    </figure>
+  );
+}
+
+function Reconocimientos() {
+  const [ref, visible] = useRevelar({ umbral: 0.2 });
+  return (
+    <section id="reconocimientos" className="scroll-mt-24 bg-crema">
+      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28">
+        <div className="grid items-end gap-10 md:grid-cols-[1fr_1fr] md:gap-14">
+          <div>
+            <h2 className="titular text-5xl md:text-6xl">Reconocida en Tacna y en el Perú</h2>
+            <p className="mt-5 max-w-lg text-lg text-charcoal">
+              La receta de doña Nora llevó el pastel de choclo de Pachía a ferias nacionales y a las páginas de la prensa gastronómica.
+            </p>
+          </div>
+          <ol ref={ref} data-revelar data-visible={visible} className="grid gap-3 sm:grid-cols-3">
+            {HITOS.map((h, i) => (
+              <li key={h.titulo} data-marcador style={{ '--orden': i }} className="rounded-3xl bg-maiz p-5">
+                <p className="titular text-2xl leading-none">{h.titulo}</p>
+                <p className="mt-3 text-sm text-ink/85">{h.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="mt-14 grid gap-8 md:grid-cols-[0.9fr_1.1fr] md:gap-12">
+          <FotoInclinable foto={{ ...GALERIA.find((g) => /feria/i.test(g.pie)), srcSet: undefined }} className="aspect-[4/3] md:aspect-auto" />
+
+          <div>
+            <h3 className="etiqueta text-charcoal">En la prensa</h3>
+            <ul className="mt-4 divide-y divide-porcelain border-y border-porcelain">
+              {PRENSA.map((p) => (
+                <li key={p.url}>
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group relative flex items-center gap-4 overflow-hidden py-5 pr-2 pl-1 transition-colors duration-200 hover:text-ink"
+                  >
+                    {/* Franja amarilla que barre la fila al pasar el puntero */}
+                    <span className="absolute inset-0 origin-left scale-x-0 rounded-2xl bg-maiz transition-transform duration-300 ease-[var(--ease-salida)] group-hover:scale-x-100 group-focus-visible:scale-x-100" aria-hidden="true" />
+                    <span className="relative min-w-0 flex-1 px-3">
+                      <span className="block font-display text-2xl leading-tight font-bold uppercase">{p.medio}</span>
+                      <span className="mt-1 block text-sm text-charcoal group-hover:text-ink">
+                        {p.titular}
+                        {p.anio && ` · ${p.anio}`}
+                      </span>
+                    </span>
+                    <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-porcelain transition-transform duration-300 group-hover:translate-x-1 group-hover:-rotate-45" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </span>
+                    <span className="sr-only">(se abre en otra pestaña)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SeccionGaleria() {
+  return (
+    <section id="galeria" className="scroll-mt-24 bg-crema">
+      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+          <h2 className="titular text-5xl md:text-6xl">Galería</h2>
+          <a
+            href={REDES.facebook}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink px-5 text-sm font-semibold tracking-[0.06em] uppercase transition-colors duration-150 hover:bg-ink hover:text-maiz"
+          >
+            Más fotos en Facebook
+            <span className="sr-only">(se abre en otra pestaña)</span>
+          </a>
+        </div>
+        <Galeria fotos={GALERIA} />
+      </div>
+    </section>
+  );
+}
+
+function Visitanos({ negocio }) {
+  const atencion = useAtencion(negocio?.horario);
+  const horario = negocio?.horario ? `${negocio.horario.apertura} a ${negocio.horario.cierre}` : '10:00 a 18:00';
+  const whatsapp = negocio?.telefono?.replace(/\D/g, '');
+  return (
+    <section id="visitanos" className="scroll-mt-24 bg-crema">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-[1.1fr_1fr] md:py-28">
+        <FotoInclinable foto={{ ...FOTOS.local, pie: 'Pastel de Choclo y Humitas Nora, Pachía' }} className="aspect-[4/3]" />
+        <div>
+          <h2 className="titular text-5xl md:text-6xl">Visítanos en Pachía</h2>
+          <p className={`mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${atencion.abierto ? 'bg-panca text-ink' : 'bg-porcelain text-ink'}`}>
+            <span className={`h-2.5 w-2.5 rounded-full ${atencion.abierto ? 'bg-ink motion-safe:animate-latido' : 'bg-charcoal'}`} aria-hidden="true" />
+            {atencion.texto}
+          </p>
+          <dl className="mt-6 space-y-3 text-lg">
+            <div>
+              <dt className="text-sm text-charcoal">Dirección</dt>
+              <dd>{negocio?.direccion ?? 'Pachía, Tacna'}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-charcoal">Horario</dt>
+              <dd>Todos los días de {horario}</dd>
+            </div>
+          </dl>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href={REDES.mapa}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-12 items-center rounded-full bg-chacra px-6 text-sm font-semibold tracking-[0.06em] text-white uppercase transition-[background-color,transform] duration-150 hover:bg-ink-soft active:scale-[0.98]"
+            >
+              Cómo llegar
+            </a>
+            {whatsapp && (
+              <a
+                href={`https://wa.me/51${whatsapp.slice(-9)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-12 items-center rounded-full bg-panca px-6 text-sm font-semibold tracking-[0.06em] text-ink uppercase transition-transform duration-150 active:scale-[0.98]"
+              >
+                Escríbenos por WhatsApp
+              </a>
+            )}
+            <a
+              href={REDES.instagram}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-12 items-center rounded-full border-2 border-ink px-6 text-sm font-semibold tracking-[0.06em] uppercase transition-colors duration-150 hover:bg-ink hover:text-maiz"
+            >
+              Instagram
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ModalAgregar({ producto, maximo, onCerrar }) {
   const { agregar } = useCarrito();
   const [cantidad, setCantidad] = useState(1);
@@ -366,10 +548,12 @@ function TarjetaProducto({ producto, esHoy, onAgregar, enCarrito }) {
   const palabra = producto.nombre.split(' ')[0];
   const foto = fotoProducto(producto);
   const [cargada, setCargada] = useState(false);
+  const inclinacion = useInclinacion(4);
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-porcelain transition-[transform,box-shadow] duration-300 ease-[var(--ease-salida)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-[0_22px_40px_-24px_rgb(36_64_26/0.5)] ${producto.estado === 'DISPONIBLE' ? '' : 'text-charcoal'}`}
+      {...inclinacion}
+      className={`group flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-porcelain [transform:perspective(1000px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] transition-[transform,translate,box-shadow] duration-300 ease-[var(--ease-salida)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-[0_22px_40px_-24px_rgb(36_64_26/0.5)] ${producto.estado === 'DISPONIBLE' ? '' : 'text-charcoal'}`}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-maiz-soft">
         {foto ? (
@@ -385,6 +569,10 @@ function TarjetaProducto({ producto, esHoy, onAgregar, enCarrito }) {
             <span className="titular text-[40px] text-maiz-deep/25 sm:text-[56px] lg:text-[64px]">{palabra}</span>
           </div>
         )}
+        <span
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(circle_at_var(--mx,50%)_var(--my,50%),rgb(255_255_255/0.3),transparent_50%)]"
+          aria-hidden="true"
+        />
         <span className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-xs font-semibold tracking-[0.03em] uppercase shadow-sm sm:top-3 sm:left-3 sm:px-3 ${estado.clase}`}>{estado.texto}</span>
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
@@ -431,6 +619,7 @@ const PASOS = [
 
 export default function Catalogo() {
   const carrito = useCarrito();
+  const negocio = useNegocio();
   const [catalogo, setCatalogo] = useState(null);
   const [error, setError] = useState('');
   const [agregando, setAgregando] = useState(null);
@@ -521,6 +710,7 @@ export default function Catalogo() {
       </div>
 
       <NuestraHistoria />
+      <Reconocimientos />
 
       <section id="como-funciona" className="scroll-mt-24 bg-maiz-soft">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28">
@@ -539,6 +729,8 @@ export default function Catalogo() {
         </div>
       </section>
 
+      <SeccionGaleria />
+
       <section className="overflow-hidden bg-panca text-ink">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-[1fr_1.15fr] md:py-28">
           <div>
@@ -550,6 +742,8 @@ export default function Catalogo() {
           <MapaDeCortes />
         </div>
       </section>
+
+      <Visitanos negocio={negocio} />
 
       {carrito.unidades > 0 && (
         <div className="sobre-oscuro sticky bottom-0 z-20 bg-chacra pb-[env(safe-area-inset-bottom)] text-white">

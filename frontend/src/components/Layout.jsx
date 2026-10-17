@@ -1,11 +1,13 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useCarrito } from '../context/CarritoContext';
-import { useNegocio } from '../lib/negocio';
+import { REDES, useAtencion, useNegocio } from '../lib/negocio';
 import Marca from './Marca';
 
 const ENLACES = [
   { to: '/', texto: 'Catálogo', publico: true, fin: true },
+  { to: '/#nuestra-historia', texto: 'Historia', publico: true, ancla: true },
+  { to: '/#galeria', texto: 'Galería', publico: true, ancla: true },
   { to: '/#como-funciona', texto: 'Cómo funciona', publico: true, ancla: true },
   { to: '/pedidos', texto: 'Mis pedidos', roles: ['CLIENTE'], soloRol: true },
   { to: '/mozo', texto: 'Salón', roles: ['MOZO'] },
@@ -61,6 +63,7 @@ export default function Layout() {
   );
   const inicio = pathname === '/';
   const horario = negocio?.horario ? `${negocio.horario.apertura} a ${negocio.horario.cierre}` : '10:00 a 18:00';
+  const atencion = useAtencion(negocio?.horario);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -72,8 +75,9 @@ export default function Layout() {
       </a>
       {!esPersonal && (
         <div className="sobre-oscuro bg-chacra px-4 py-2 text-center text-xs text-white print:hidden">
-          <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-panca align-middle" aria-hidden="true" />
-          Pide con anticipación y recoge sin hacer cola · Atendemos de {horario} en Pachía, Tacna
+          <span className={`mr-2 inline-block h-2 w-2 rounded-full align-middle ${atencion.abierto ? 'bg-panca motion-safe:animate-latido' : 'bg-white/50'}`} aria-hidden="true" />
+          <strong className="font-semibold">{atencion.texto}</strong>
+          <span className="hidden sm:inline"> · Pide con anticipación y recoge sin hacer cola en Pachía, Tacna</span>
         </div>
       )}
 
@@ -188,6 +192,17 @@ export default function Layout() {
                 </a>
               </li>
             )}
+            <li className="flex flex-wrap gap-x-4">
+              <a href={REDES.facebook} target="_blank" rel="noreferrer">
+                Facebook
+              </a>
+              <a href={REDES.instagram} target="_blank" rel="noreferrer">
+                Instagram
+              </a>
+              <a href={REDES.mapa} target="_blank" rel="noreferrer">
+                Cómo llegar
+              </a>
+            </li>
           </ColumnaPie>
         </div>
         <div className={esPersonal ? '' : 'border-t border-white/15'}>
