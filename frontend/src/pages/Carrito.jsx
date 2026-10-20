@@ -15,7 +15,7 @@ export default function Carrito() {
       <div className="mx-auto max-w-md rounded-none border border-stone-200 bg-white p-8 text-center">
         <h1 className="text-3xl">Tu carrito está vacío</h1>
         <p className="mt-2 text-stone-600">Elige tus pasteles y humitas para recogerlos sin hacer cola.</p>
-        <Link to="/" className="mt-4 inline-block rounded-sm bg-ink px-5 py-2.5 font-medium text-white hover:bg-ink-soft">
+        <Link to="/pedir" className="mt-4 inline-block rounded-sm bg-ink px-5 py-2.5 font-medium text-white hover:bg-ink-soft">
           Ver catálogo
         </Link>
       </div>
@@ -28,7 +28,7 @@ export default function Carrito() {
         <h1 className="text-4xl">Tu carrito</h1>
         <p className="text-sm text-stone-600">
           Para: <strong>{etiquetaDia(carrito.fecha)}</strong> ·{' '}
-          <Link to="/" className="text-ink underline">
+          <Link to="/pedir" className="text-ink underline">
             cambiar
           </Link>
         </p>

@@ -33,7 +33,7 @@ export default function MisPedidos() {
       {pedidos.length === 0 ? (
         <Tarjeta className="text-center">
           <p className="text-stone-600">Aún no tienes pedidos.</p>
-          <Link to="/" className="mt-2 inline-block font-medium text-ink">
+          <Link to="/pedir" className="mt-2 inline-block font-medium text-ink">
             Hacer mi primer pedido
           </Link>
         </Tarjeta>

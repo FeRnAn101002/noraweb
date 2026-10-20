@@ -1,11 +1,11 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useCarrito } from '../context/CarritoContext';
-import { REDES, useAtencion, useNegocio } from '../lib/negocio';
+import { REDES, enlaceWhatsapp, useAtencion, useNegocio } from '../lib/negocio';
 import Marca from './Marca';
 
 const ENLACES = [
-  { to: '/', texto: 'Catálogo', publico: true, fin: true },
+  { to: '/pedir', texto: 'Pedir', publico: true },
   { to: '/#nuestra-historia', texto: 'Historia', publico: true, ancla: true },
   { to: '/#galeria', texto: 'Galería', publico: true, ancla: true },
   { to: '/#como-funciona', texto: 'Cómo funciona', publico: true, ancla: true },
@@ -43,6 +43,51 @@ function EnlacesNav({ enlaces }) {
   );
 }
 
+// Íconos de marca simplificados (trazos propios, en un solo color)
+const ICONOS_REDES = {
+  Facebook: <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v7h4v-7h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5Z" fill="currentColor" />,
+  Instagram: (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" />
+    </>
+  ),
+  WhatsApp: (
+    <>
+      <path d="M4.5 19.5 5.6 16A8 8 0 1 1 8.4 18.6l-3.9.9Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M9.2 8.6c.2-.4.5-.4.8-.4h.4c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .5-.1.7l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.2.5-.2.7-.1l1.4.6c.3.1.4.3.4.5v.4c0 .3 0 .6-.4.8-.6.4-1.3.5-2 .3a8.4 8.4 0 0 1-5-5c-.2-.7-.1-1.4.3-2Z" fill="currentColor" />
+    </>
+  ),
+};
+
+function Redes({ telefono }) {
+  const redes = [
+    { nombre: 'Facebook', url: REDES.facebook },
+    { nombre: 'Instagram', url: REDES.instagram },
+    { nombre: 'WhatsApp', url: enlaceWhatsapp(telefono) },
+  ].filter((r) => r.url);
+  return (
+    <ul className="flex gap-2" aria-label="Redes sociales">
+      {redes.map((r) => (
+        <li key={r.nombre}>
+          <a
+            href={r.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${r.nombre} (se abre en otra pestaña)`}
+            className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition-[background-color,color,transform] duration-200 hover:-translate-y-0.5 hover:bg-maiz hover:text-ink"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+              {ICONOS_REDES[r.nombre]}
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function ColumnaPie({ titulo, children }) {
   return (
     <div>
@@ -61,7 +106,8 @@ export default function Layout() {
   const enlaces = ENLACES.filter((e) =>
     e.publico ? !esPersonal : usuario && (e.roles.includes(usuario.rol) || (usuario.rol === 'ADMIN' && !e.soloRol)),
   );
-  const inicio = pathname === '/';
+  // Inicio y Pedir usan bandas a todo el ancho; el resto de páginas, el contenedor con márgenes
+  const inicio = pathname === '/' || pathname === '/pedir';
   const horario = negocio?.horario ? `${negocio.horario.apertura} a ${negocio.horario.cierre}` : '10:00 a 18:00';
   const atencion = useAtencion(negocio?.horario);
 
@@ -137,20 +183,22 @@ export default function Layout() {
       <main id="contenido" tabIndex={-1} className={`outline-none ${inicio ? 'flex-1' : 'mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10'}`}>
         <Outlet />
       </main>
-
+      {/* Cada página nueva empieza arriba (o en su #ancla); "atrás" vuelve a donde estabas */}
+      <ScrollRestoration />
       <footer className="sobre-oscuro bg-chacra text-white print:hidden">
         {/* El personal ve solo la barra inferior; los clientes, el pie completo de la tienda */}
-        <div className={`mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1.2fr] ${esPersonal ? 'hidden' : ''}`}>
-          <div className="space-y-4">
+        <div className={`mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.3fr_0.8fr_0.9fr_1.5fr] ${esPersonal ? 'hidden' : ''}`}>
+          <div className="space-y-5">
             <Marca />
             <p className="max-w-xs text-sm text-white/80">
               Pastel de choclo y humitas hechos cada madrugada en Pachía con la receta de doña Nora, desde 1993.
             </p>
+            <Redes telefono={negocio?.telefono} />
           </div>
           <ColumnaPie titulo="Tienda">
             <li>
-              <Link to="/">
-                Catálogo del día
+              <Link to="/pedir">
+                Hacer un pedido
               </Link>
             </li>
             <li>
@@ -192,15 +240,22 @@ export default function Layout() {
                 </a>
               </li>
             )}
-            <li className="flex flex-wrap gap-x-4">
-              <a href={REDES.facebook} target="_blank" rel="noreferrer">
-                Facebook
-              </a>
-              <a href={REDES.instagram} target="_blank" rel="noreferrer">
-                Instagram
+            <li className="pt-2">
+              {/* Minimapa con la ubicación exacta; se carga solo al acercarse al pie */}
+              <iframe
+                src={REDES.mapaEmbebido}
+                title="Mapa: ubicación de Pastel de Choclo y Humitas Nora en Pachía"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="block h-40 w-full rounded-2xl border-0 bg-white/10"
+              />
+            </li>
+            <li className="flex flex-wrap gap-x-5">
+              <a href={REDES.comoLlegar} target="_blank" rel="noreferrer">
+                Cómo llegar
               </a>
               <a href={REDES.mapa} target="_blank" rel="noreferrer">
-                Cómo llegar
+                Ver en Google Maps
               </a>
             </li>
           </ColumnaPie>

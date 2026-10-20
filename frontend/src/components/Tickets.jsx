@@ -24,7 +24,7 @@ function Fila({ izq, der, negrita }) {
 function Encabezado({ negocio }) {
   return (
     <div className="text-center">
-      <p className="text-sm font-bold">{(negocio?.nombre ?? 'Pastel de Choclo Nora').toUpperCase()}</p>
+      <p className="text-sm font-bold">{(negocio?.nombre ?? 'Pastel de Choclo y Humitas Nora').toUpperCase()}</p>
       {negocio?.razonSocial && <p>{negocio.razonSocial}</p>}
       {negocio?.ruc && <p>RUC {negocio.ruc}</p>}
       {negocio?.direccion && <p>{negocio.direccion}</p>}

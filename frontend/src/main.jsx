@@ -5,7 +5,8 @@ import './index.css';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
 import RutaProtegida from './components/RutaProtegida';
-import Catalogo from './pages/Catalogo';
+import Inicio from './pages/Inicio';
+import Pedir from './pages/Pedir';
 import Ingresar from './pages/Ingresar';
 import CambiarClave from './pages/CambiarClave';
 import Cocina from './pages/Cocina';
@@ -39,7 +40,8 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <Catalogo /> },
+      { path: '/', element: <Inicio /> },
+      { path: '/pedir', element: <Pedir /> },
       { path: '/ingresar', element: <Ingresar /> },
       { path: '/registro', element: <Registro /> },
       { path: '/carrito', element: <Carrito /> },

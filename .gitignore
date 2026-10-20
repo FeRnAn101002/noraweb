@@ -10,3 +10,6 @@ Thumbs.db
 !.vscode/extensions.json
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Originales de la sesión de fotos (la web usa las versiones optimizadas en frontend/src/assets/fotos)
+Imagenes/

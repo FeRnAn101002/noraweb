@@ -94,7 +94,7 @@ export default function Checkout() {
           <h2 className="text-lg">1. Hora de recojo</h2>
           <p className="text-sm text-stone-600">
             {fechaLarga(carrito.fecha)} · Pachía ·{' '}
-            <Link to="/" className="text-ink underline">
+            <Link to="/pedir" className="text-ink underline">
               cambiar día
             </Link>
           </p>

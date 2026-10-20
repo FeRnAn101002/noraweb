@@ -114,7 +114,7 @@ export default function Pagar() {
         {vencido ? (
           <Aviso tipo="error">
             Se acabó el tiempo para pagar y liberamos los productos.{' '}
-            <Link to="/" className="font-medium underline">
+            <Link to="/pedir" className="font-medium underline">
               Vuelve a armar tu pedido
             </Link>
             .
@@ -144,7 +144,7 @@ export default function Pagar() {
             )}
             {!rechazado && sesion?.proveedor === 'izipay' && <FormularioIzipay sesion={sesion} onPagado={alPagar} />}
             <p className="mt-4 text-xs text-stone-500">
-              Los datos de tu tarjeta los procesa Izipay (certificado PCI DSS). Pastel de Choclo Nora no los recibe ni los guarda.
+              Los datos de tu tarjeta los procesa Izipay (certificado PCI DSS). Pastel de Choclo y Humitas Nora no los recibe ni los guarda.
             </p>
           </Tarjeta>
         )}
