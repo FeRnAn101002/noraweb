@@ -22,9 +22,12 @@ export function useCatalogo(fecha) {
     cargar();
     const socket = obtenerSocket();
     socket.on('stock:actualizado', cargar);
+    // Si el servidor se cayó y vuelve, la conexión en vivo se restablece: recargamos sin que el cliente toque nada
+    socket.on('connect', cargar);
     return () => {
       vigente = false;
       socket.off('stock:actualizado', cargar);
+      socket.off('connect', cargar);
     };
   }, [fecha]);
 
