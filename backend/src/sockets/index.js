@@ -25,6 +25,8 @@ function iniciarSockets(httpServer) {
 
   io.on('connection', (socket) => {
     socket.join('publico');
+    // Sala propia: el cliente se entera al instante cuando la caja confirma su pago
+    if (socket.data.usuario) socket.join(`usuario:${socket.data.usuario.id}`);
     const rol = socket.data.usuario?.rol;
     if (SALA_POR_ROL[rol]) socket.join(SALA_POR_ROL[rol]);
     if (rol === 'ADMIN') Object.values(SALA_POR_ROL).forEach((sala) => socket.join(sala));

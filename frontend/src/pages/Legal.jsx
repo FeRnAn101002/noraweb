@@ -82,10 +82,14 @@ export function Terminos() {
 
       <Seccion titulo="6. Pago">
         <p>
-          Todo pedido anticipado se paga en línea en su totalidad, con tarjeta o Yape, a través de la pasarela de pagos Izipay. Tus
-          productos quedan separados por 10 minutos mientras completas el pago; si no se paga en ese tiempo, se liberan.
+          Todo pedido anticipado se paga por adelantado y en su totalidad con Yape, al número del negocio que se muestra al pagar. Tus
+          productos quedan separados por 10 minutos mientras yapeas y nos envías tu número de operación; si no se reporta en ese tiempo, se
+          liberan.
         </p>
-        <p>Los datos de tu tarjeta los recibe y procesa directamente la pasarela de pagos certificada; nosotros no los recibimos ni los guardamos.</p>
+        <p>
+          Nuestro personal confirma cada pago en la app de Yape del negocio, normalmente en pocos minutos dentro del horario de atención. Al
+          confirmarlo recibes tu código de recojo. Las devoluciones se hacen por Yape al mismo número desde el que pagaste.
+        </p>
       </Seccion>
 
       <Seccion titulo="7. Confirmación y recojo">
@@ -145,8 +149,8 @@ export function Privacidad() {
           <li><strong>Comprobantes:</strong> DNI o RUC y razón social, si los indicas.</li>
           <li><strong>Libro de Reclamaciones:</strong> documento, domicilio, teléfono y el detalle de tu reclamo.</li>
           <li>
-            <strong>Pagos:</strong> los datos de tu tarjeta los ingresa y procesa directamente la pasarela de pagos; solo recibimos el
-            resultado del pago.
+            <strong>Pagos:</strong> el número de operación de Yape y el nombre de la cuenta con la que pagaste, para verificar tu pago. No
+            pedimos ni guardamos datos de tarjetas.
           </li>
         </ul>
         <p>
@@ -168,7 +172,6 @@ export function Privacidad() {
       <Seccion titulo="4. Con quién los compartimos">
         <p>Solo con quienes nos ayudan a prestar el servicio, y únicamente con los datos necesarios:</p>
         <ul className="list-disc space-y-1 pl-5">
-          <li>La pasarela de pagos (Izipay), para procesar tus pagos.</li>
           <li>El proveedor de correo electrónico, para enviarte confirmaciones.</li>
           <li>
             El proveedor de servidores en la nube donde funciona la plataforma. Sus servidores pueden estar fuera del Perú, por lo que puede

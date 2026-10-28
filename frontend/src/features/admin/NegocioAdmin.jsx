@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, mensajeError } from '../../lib/api';
 import { limpiarCacheNegocio } from '../../lib/negocio';
 import { Aviso, Boton, Campo, Tarjeta, claseInput, erroresPorCampo, useEnfocarError } from '../../components/ui';
+import YapeConfig from './YapeConfig';
 
 // Datos del proveedor que se muestran en la Hoja de Reclamación, términos y privacidad
 export default function NegocioAdmin() {
@@ -108,6 +109,8 @@ export default function NegocioAdmin() {
           </div>
         </form>
       </Tarjeta>
+
+      <YapeConfig />
 
       <Tarjeta>
         <h2 className="text-lg">Feriados nacionales</h2>

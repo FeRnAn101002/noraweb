@@ -7,7 +7,7 @@ const { codigoPedido } = require('../../lib/codigos');
 const { hoyLima, minutosAhoraLima, instanteLima } = require('../../lib/fechas');
 const { emitir } = require('../../sockets');
 const { reservarStock, liberarReserva, devolverStock } = require('../stock/inventario');
-const { pasarelaActiva } = require('../pagos/pasarelas');
+const { pasarelaActiva, PASARELAS } = require('../pagos/pasarelas');
 const { REGLAS_POR_DEFECTO, HORARIO_POR_DEFECTO, horariosDisponibles, validarRecojo, puedeCancelarConDevolucion } = require('./reglas');
 const correos = require('./correos');
 
@@ -52,7 +52,15 @@ function aDto(pedido, reglas = REGLAS_POR_DEFECTO) {
       corte: i.corte,
       nota: i.nota,
     })),
-    pago: pedido.pagos?.[0] ? { estado: pedido.pagos[0].estado, metodo: pedido.pagos[0].metodo } : null,
+    pago: pedido.pagos?.[0]
+      ? {
+          estado: pedido.pagos[0].estado,
+          metodo: pedido.pagos[0].metodo,
+          referencia: pedido.pagos[0].metodo === 'YAPE' ? pedido.pagos[0].referencia : null,
+          reportadoAt: pedido.pagos[0].reportadoAt,
+          observacion: pedido.pagos[0].observacion,
+        }
+      : null,
     createdAt: pedido.createdAt,
   };
 }
@@ -97,6 +105,7 @@ async function crearSesionPago(pedido, cliente) {
 // CU04: registra el pedido "Pendiente de pago", reserva el stock 10 minutos (RN06) y abre la sesión de pago
 async function crearPedidoWeb(usuario, { fecha, hora, items, comprobante, nota }) {
   const { reglas, horario } = await reglasNegocio();
+  const metodo = pasarelaActiva().metodo ?? 'PASARELA';
   const cliente = await prisma.usuario.findUnique({ where: { id: usuario.id } });
 
   const ids = [...new Set(items.map((i) => i.productoId))];
@@ -142,7 +151,7 @@ async function crearPedidoWeb(usuario, { fecha, hora, items, comprobante, nota }
             nota: i.nota || null,
           })),
         },
-        pagos: { create: { metodo: 'PASARELA', estado: 'PENDIENTE', monto: Math.round(total * 100) / 100, usuarioId: usuario.id } },
+        pagos: { create: { metodo, estado: 'PENDIENTE', monto: Math.round(total * 100) / 100, usuarioId: usuario.id } },
       },
       include: INCLUIR,
     });
@@ -171,7 +180,9 @@ async function reintentarPago(usuario, codigo) {
   }
   await prisma.$transaction([
     prisma.pago.updateMany({ where: { pedidoId: pedido.id, estado: 'PENDIENTE' }, data: { estado: 'RECHAZADO' } }),
-    prisma.pago.create({ data: { pedidoId: pedido.id, metodo: 'PASARELA', estado: 'PENDIENTE', monto: pedido.total, usuarioId: usuario.id } }),
+    prisma.pago.create({
+      data: { pedidoId: pedido.id, metodo: pasarelaActiva().metodo ?? 'PASARELA', estado: 'PENDIENTE', monto: pedido.total, usuarioId: usuario.id },
+    }),
   ]);
   const cliente = await prisma.usuario.findUnique({ where: { id: pedido.clienteId } });
   return { pedido: aDto(pedido), pago: await crearSesionPago(pedido, cliente) };
@@ -197,7 +208,6 @@ async function detalle(usuario, codigo) {
 async function cancelar(usuario, codigo) {
   const encontrado = await buscarDelCliente(usuario, codigo);
   const { reglas } = await reglasNegocio();
-  const pasarela = pasarelaActiva();
   let pagoAReembolsar = null;
 
   const pedido = await prisma.$transaction(async (tx) => {
@@ -205,6 +215,9 @@ async function cancelar(usuario, codigo) {
     if (p.estado === 'PENDIENTE_PAGO') {
       await cancelarPendiente(tx, p, 'Cancelado por el cliente antes de pagar');
       return p;
+    }
+    if (p.estado === 'VERIFICANDO_PAGO') {
+      throw new ErrorHttp(409, 'Estamos verificando tu pago Yape. Si necesitas cancelar, escríbenos por WhatsApp');
     }
     if (p.estado !== 'CONFIRMADO' || !aDto(p, reglas).cancelable) {
       throw new ErrorHttp(409, `Solo puedes cancelar con devolución hasta ${reglas.horasCancelacionConDevolucion} horas antes del recojo`);
@@ -224,6 +237,8 @@ async function cancelar(usuario, codigo) {
   let reembolsado = false;
   if (pagoAReembolsar) {
     try {
+      // Yape no se devuelve por sistema: queda pendiente para hacerlo desde la app del negocio
+      const pasarela = pagoAReembolsar.metodo === 'YAPE' ? PASARELAS.yape : pasarelaActiva();
       await pasarela.reembolsar({ transaccionId: pagoAReembolsar.referencia, monto: pagoAReembolsar.monto });
       await prisma.pago.update({ where: { id: pagoAReembolsar.id }, data: { estado: 'REEMBOLSADO' } });
       reembolsado = true;
@@ -260,6 +275,7 @@ async function liberarReservasVencidas(ahora = new Date()) {
 
 module.exports = {
   INCLUIR,
+  reglasNegocio,
   aDto,
   bloquearPedido,
   fechaStock,

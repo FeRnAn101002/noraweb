@@ -5,6 +5,7 @@ import { fechaHoraLima } from '../lib/fechas';
 import { textoCorte } from '../context/CarritoContext';
 import { Aviso, Boton, Tarjeta } from '../components/ui';
 import FormularioIzipay from '../features/pagos/FormularioIzipay';
+import PagoYape from '../features/pagos/PagoYape';
 
 function useCuentaRegresiva(hasta) {
   const [restante, setRestante] = useState(() => (hasta ? new Date(hasta) - Date.now() : 0));
@@ -91,11 +92,13 @@ export default function Pagar() {
       .catch((e) => setError(mensajeError(e)));
   }, [codigo, sinSesionInicial, navigate, nuevaSesion]);
 
+  const alReportar = useCallback((detalle) => navigate(`/pedidos/${detalle.codigo}`, { replace: true }), [navigate]);
   const alPagar = useCallback((detalle) => navigate(`/pedidos/${detalle.codigo}`, { replace: true, state: { recienPagado: true } }), [navigate]);
 
   if (!pedido) return error ? <Aviso tipo="error">{error}</Aviso> : <p className="text-stone-500">Cargando…</p>;
 
-  const vencido = restante === 0 && pedido.estado === 'PENDIENTE_PAGO';
+  // La cuenta regresiva arranca en 0 hasta su primer tic: se confirma con la hora real de vencimiento
+  const vencido = restante === 0 && pedido.estado === 'PENDIENTE_PAGO' && new Date(pedido.reservaExpiraAt) <= Date.now();
   const minutos = Math.floor(restante / 60000);
   const segundos = Math.floor((restante % 60000) / 1000);
 
@@ -143,9 +146,19 @@ export default function Pagar() {
               />
             )}
             {!rechazado && sesion?.proveedor === 'izipay' && <FormularioIzipay sesion={sesion} onPagado={alPagar} />}
-            <p className="mt-4 text-xs text-stone-500">
-              Los datos de tu tarjeta los procesa Izipay (certificado PCI DSS). Pastel de Choclo y Humitas Nora no los recibe ni los guarda.
-            </p>
+            {sesion?.proveedor === 'yape' && (
+              <PagoYape
+                sesion={sesion}
+                codigo={pedido.codigo}
+                rechazo={pedido.pago?.metodo === 'YAPE' && pedido.pago.estado === 'RECHAZADO' ? pedido.pago.observacion : null}
+                onReportado={alReportar}
+              />
+            )}
+            {sesion?.proveedor === 'izipay' && (
+              <p className="mt-4 text-xs text-stone-500">
+                Los datos de tu tarjeta los procesa Izipay (certificado PCI DSS). Pastel de Choclo y Humitas Nora no los recibe ni los guarda.
+              </p>
+            )}
           </Tarjeta>
         )}
       </div>

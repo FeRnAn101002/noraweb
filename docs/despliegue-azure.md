@@ -102,8 +102,10 @@ az group delete -n noraweb-piloto
 
 ## Pendientes para operar en serio
 
-- **Pago en línea:** sin claves de Izipay la tienda deja armar el pedido pero no cobrarlo. El simulador de
-  pagos está desactivado en producción a propósito.
+- **Pago con Yape:** con `PASARELA=yape` el cliente yapea al QR del negocio y reporta su número de operación;
+  la caja lo confirma en **Caja → Pagos Yape** (o **Administración → Pagos Yape**) después de verlo en la app.
+  Antes de abrir la tienda, cargar el número, el titular y el QR en **Administración → Negocio**. Las devoluciones
+  de pedidos cancelados se hacen a mano desde la app de Yape. El simulador está desactivado en producción.
 - **Correos:** sin SMTP (Brevo o Resend gratis) no salen la confirmación con el código de recojo ni las
   constancias del Libro de Reclamaciones.
 - **Comprobantes:** el negocio emite boletas y facturas en Nubefact (serie B001). NoraWeb emite nota de venta

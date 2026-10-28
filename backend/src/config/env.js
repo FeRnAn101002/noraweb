@@ -35,7 +35,7 @@ const env = {
   mailFrom: process.env.MAIL_FROM || 'Pastel de Choclo Nora <pedidos@noraweb.local>',
   // URL pública de la tienda (enlaces en correos)
   urlPublica: process.env.URL_PUBLICA || 'http://localhost:5173',
-  // "simulador" (desarrollo sin credenciales) o "izipay"
+  // "simulador" (desarrollo sin credenciales), "yape" (QR del negocio, confirmado en caja) o "izipay"
   pasarela: process.env.PASARELA || 'simulador',
   izipay: {
     usuario: process.env.IZIPAY_USERNAME || '',

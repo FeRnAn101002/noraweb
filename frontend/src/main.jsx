@@ -34,6 +34,7 @@ import CobrarMesas from './features/caja/CobrarMesas';
 import Mostrador from './features/caja/Mostrador';
 import Recojos from './features/caja/Recojos';
 import SesionCaja from './features/caja/SesionCaja';
+import VerificarYape from './features/caja/VerificarYape';
 import Reportes from './features/admin/Reportes';
 
 const router = createBrowserRouter([
@@ -80,6 +81,7 @@ const router = createBrowserRouter([
               { path: 'cobrar', element: <CobrarMesas /> },
               { path: 'mostrador', element: <Mostrador /> },
               { path: 'recojos', element: <Recojos /> },
+              { path: 'yape', element: <VerificarYape /> },
               { path: 'sesion', element: <SesionCaja /> },
             ],
           },
@@ -97,6 +99,7 @@ const router = createBrowserRouter([
               { path: 'stock', element: <StockDelDia modo="admin" /> },
               { path: 'preventa', element: <PreventaAdmin /> },
               { path: 'usuarios', element: <UsuariosAdmin /> },
+              { path: 'yape', element: <VerificarYape /> },
               { path: 'reclamos', element: <ReclamosAdmin /> },
               { path: 'negocio', element: <NegocioAdmin /> },
               { path: 'reportes', element: <Reportes /> },

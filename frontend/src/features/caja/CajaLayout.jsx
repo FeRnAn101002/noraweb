@@ -8,6 +8,7 @@ import { Aviso } from '../../components/ui';
 const SECCIONES = [
   { to: '/caja/cobrar', texto: 'Cobrar mesas', evento: 'cuenta:solicitada' },
   { to: '/caja/mostrador', texto: 'Para llevar', evento: 'mostrador:listo' },
+  { to: '/caja/yape', texto: 'Pagos Yape', evento: 'yape:reportado' },
   { to: '/caja/recojos', texto: 'Recojos web', evento: 'pedido:listo' },
   { to: '/caja/sesion', texto: 'Caja' },
 ];
@@ -74,7 +75,7 @@ export default function CajaLayout() {
       </div>
 
       {error && <Aviso tipo="error">{error}</Aviso>}
-      {sesion && !abierta && location.pathname !== '/caja/sesion' && (
+      {sesion && !abierta && !['/caja/sesion', '/caja/yape'].includes(location.pathname) && (
         <Aviso tipo="alerta">
           La caja está cerrada.{' '}
           <Link to="/caja/sesion" className="font-medium underline">

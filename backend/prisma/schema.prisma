@@ -133,6 +133,7 @@ enum Canal {
 
 enum EstadoPedido {
   PENDIENTE_PAGO // web: esperando a la pasarela
+  VERIFICANDO_PAGO // web: el cliente reportó su Yape y caja debe confirmarlo
   ABIERTO // salón/mostrador: aún se agregan ítems
   CONFIRMADO // web pagado o cuenta enviada a cocina
   LISTO
@@ -305,6 +306,9 @@ model Pago {
   vuelto       Decimal?   @db.Decimal(10, 2)
   etiqueta     String?    @db.VarChar(40) // "Persona 2" al dividir la cuenta
   referencia   String?    @db.VarChar(80) // n.° de operación Yape / POS / pasarela
+  pagador      String?    @db.VarChar(80) // nombre que muestra Yape de quien pagó (pedidos web)
+  reportadoAt  DateTime?  @map("reportado_at") // el cliente avisó que ya yapeó
+  observacion  String?    @db.VarChar(160) // motivo del rechazo al verificar
   createdAt    DateTime   @default(now()) @map("created_at")
 
   pedido      Pedido       @relation(fields: [pedidoId], references: [id])

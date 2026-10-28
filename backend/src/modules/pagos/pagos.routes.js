@@ -2,12 +2,13 @@ const express = require('express');
 const { z } = require('zod');
 const env = require('../../config/env');
 const { validar } = require('../../middlewares/validar');
-const { autenticar } = require('../../middlewares/auth');
+const { autenticar, permitirRoles } = require('../../middlewares/auth');
 const { ErrorHttp } = require('../../lib/errores');
 const { registrarAuditoria } = require('../../lib/auditoria');
 const { PASARELAS } = require('./pasarelas');
 const servicio = require('./pagos.service');
 const pedidos = require('../pedidos/pedidos.service');
+const yape = require('./yape.service');
 
 const router = express.Router();
 const { izipay, simulador } = PASARELAS;
@@ -37,6 +38,27 @@ router.post(
     const pedido = await pedidos.detalle(req.usuario, answer.orderDetails.orderId).catch(() => null);
     if (!pedido) throw new ErrorHttp(404, `Pedido ${pedidoId} no encontrado`);
     res.json(pedido);
+  },
+);
+
+// Verificación de pagos Yape en caja (o por la administración)
+const codigoPedido = (req) => {
+  if (!/^NW-[A-Z0-9]{6}$/.test(req.params.codigo)) throw new ErrorHttp(404, 'Pedido no encontrado');
+  return req.params.codigo;
+};
+router.get('/yape/pendientes', autenticar, permitirRoles('CAJERO'), async (_req, res) => {
+  res.json(await yape.pendientes());
+});
+router.post('/yape/:codigo/confirmar', autenticar, permitirRoles('CAJERO'), async (req, res) => {
+  res.json(await yape.confirmar(codigoPedido(req), req.usuario));
+});
+router.post(
+  '/yape/:codigo/rechazar',
+  autenticar,
+  permitirRoles('CAJERO'),
+  validar(z.object({ motivo: z.string().trim().min(3, 'Indica el motivo').max(160) })),
+  async (req, res) => {
+    res.json(await yape.rechazar(codigoPedido(req), req.body.motivo, req.usuario));
   },
 );
 

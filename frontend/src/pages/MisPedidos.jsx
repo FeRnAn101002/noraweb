@@ -6,6 +6,7 @@ import { Aviso, Insignia, Tarjeta } from '../components/ui';
 
 export const ESTADOS = {
   PENDIENTE_PAGO: { texto: 'Pendiente de pago', color: 'ambar' },
+  VERIFICANDO_PAGO: { texto: 'Verificando tu Yape', color: 'ambar' },
   CONFIRMADO: { texto: 'Pagado · en preparación', color: 'azul' },
   LISTO: { texto: 'Listo para recoger', color: 'verde' },
   ENTREGADO: { texto: 'Entregado', color: 'stone' },

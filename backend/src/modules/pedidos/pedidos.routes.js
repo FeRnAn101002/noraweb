@@ -4,6 +4,7 @@ const { validar } = require('../../middlewares/validar');
 const { autenticar, permitirRoles } = require('../../middlewares/auth');
 const { ErrorHttp } = require('../../lib/errores');
 const servicio = require('./pedidos.service');
+const yape = require('../pagos/yape.service');
 
 const router = Router();
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -70,6 +71,21 @@ router.get('/:codigo', async (req, res) => {
 router.post('/:codigo/pago', async (req, res) => {
   res.json(await servicio.reintentarPago(req.usuario, codigo(req)));
 });
+
+// Pago con Yape: el cliente reporta su número de operación para que la caja lo verifique
+router.post(
+  '/:codigo/yape',
+  permitirRoles('CLIENTE'),
+  validar(
+    z.object({
+      operacion: z.string().trim().regex(/^\d{4,20}$/, 'El número de operación solo tiene números (míralo en el detalle del pago en Yape)'),
+      pagador: z.string().trim().min(3, 'Escribe el nombre de la cuenta Yape con la que pagaste').max(80),
+    }),
+  ),
+  async (req, res) => {
+    res.json(await yape.reportar(req.usuario, codigo(req), req.body));
+  },
+);
 
 router.post('/:codigo/cancelar', async (req, res) => {
   res.json(await servicio.cancelar(req.usuario, codigo(req)));

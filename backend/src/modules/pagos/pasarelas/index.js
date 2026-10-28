@@ -3,8 +3,9 @@
 const env = require('../../../config/env');
 const izipay = require('./izipay');
 const simulador = require('./simulador');
+const yape = require('./yape');
 
-const PASARELAS = { izipay, simulador };
+const PASARELAS = { izipay, simulador, yape };
 
 function pasarelaActiva() {
   const pasarela = PASARELAS[env.pasarela];

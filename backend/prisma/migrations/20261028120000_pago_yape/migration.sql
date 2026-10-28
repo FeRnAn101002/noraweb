@@ -1,0 +1,6 @@
+-- Pago con Yape verificado en caja
+ALTER TABLE `pedido` MODIFY `estado` ENUM('PENDIENTE_PAGO', 'VERIFICANDO_PAGO', 'ABIERTO', 'CONFIRMADO', 'LISTO', 'ENTREGADO', 'PAGADO', 'CANCELADO') NOT NULL;
+
+ALTER TABLE `pago` ADD COLUMN `pagador` VARCHAR(80) NULL,
+    ADD COLUMN `reportado_at` DATETIME(3) NULL,
+    ADD COLUMN `observacion` VARCHAR(160) NULL;

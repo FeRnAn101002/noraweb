@@ -4,7 +4,10 @@ const prisma = require('../../lib/prisma');
 const { validar } = require('../../middlewares/validar');
 const { autenticar, permitirRoles } = require('../../middlewares/auth');
 const { registrarAuditoria } = require('../../lib/auditoria');
+const { ErrorHttp } = require('../../lib/errores');
+const { subirImagen, manejarSubida, borrarSubida } = require('../../lib/subidas');
 const { obtenerNegocio, obtenerFeriados } = require('./negocio');
+const { obtenerYape } = require('../pagos/yape.config');
 
 const router = Router();
 
@@ -57,6 +60,42 @@ router.put('/admin/feriados', autenticar, permitirRoles(), validar(esquemaFeriad
   const valor = { fechas: [...new Set(req.body.fechas)].sort() };
   await prisma.configuracion.upsert({ where: { clave: 'feriados' }, update: { valor }, create: { clave: 'feriados', valor } });
   res.json({ negocio: await obtenerNegocio(), feriados: valor.fechas });
+});
+
+// Cuenta Yape del negocio: número, titular y QR que se muestran al pagar
+const guardarYape = (valor) => prisma.configuracion.upsert({ where: { clave: 'yape' }, update: { valor }, create: { clave: 'yape', valor } });
+
+router.get('/admin/yape', autenticar, permitirRoles(), async (_req, res) => {
+  res.json(await obtenerYape());
+});
+
+router.put(
+  '/admin/yape',
+  autenticar,
+  permitirRoles(),
+  validar(
+    z.object({
+      numero: z.string().trim().regex(/^9\d{8}$/, 'Celular de 9 dígitos que empiece con 9').or(z.literal('')),
+      titular: z.string().trim().max(80),
+    }),
+  ),
+  async (req, res) => {
+    const antes = await obtenerYape();
+    const valor = { ...antes, ...req.body };
+    await guardarYape(valor);
+    await registrarAuditoria({ usuarioId: req.usuario.id, entidad: 'configuracion', entidadId: 0, accion: 'EDITAR_YAPE', datos: { antes, despues: valor } });
+    res.json(valor);
+  },
+);
+
+router.post('/admin/yape/qr', autenticar, permitirRoles(), manejarSubida(subirImagen('yape')), async (req, res) => {
+  if (!req.file) throw new ErrorHttp(400, 'Adjunta la imagen del QR');
+  const antes = await obtenerYape();
+  const valor = { ...antes, qrUrl: `/uploads/yape/${req.file.filename}` };
+  await guardarYape(valor);
+  borrarSubida(antes.qrUrl);
+  await registrarAuditoria({ usuarioId: req.usuario.id, entidad: 'configuracion', entidadId: 0, accion: 'CAMBIAR_QR_YAPE' });
+  res.json(valor);
 });
 
 module.exports = router;

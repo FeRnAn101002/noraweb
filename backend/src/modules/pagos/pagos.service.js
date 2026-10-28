@@ -12,12 +12,15 @@ const { siguienteNumeroComanda } = require('../cocina/comandas');
 
 const YA_PAGADO = ['CONFIRMADO', 'LISTO', 'ENTREGADO'];
 
+// resultado: { montoCentimos, transaccionId, metodo?, usuarioId?, estadoEsperado? }. Devuelve el pedido confirmado o null.
 async function confirmarPago(pedidoId, resultado) {
+  const metodo = resultado.metodo ?? 'PASARELA';
   let confirmado = null;
   try {
     confirmado = await prisma.$transaction(async (tx) => {
       const p = await pedidos.bloquearPedido(tx, pedidoId);
       if (YA_PAGADO.includes(p.estado)) return null; // ya procesado
+      if (resultado.estadoEsperado && p.estado !== resultado.estadoEsperado) return null; // otra persona ya lo revisó
 
       const esperado = Math.round(Number(p.total) * 100);
       if (resultado.montoCentimos !== esperado) {
@@ -39,10 +42,13 @@ async function confirmarPago(pedidoId, resultado) {
 
       const pendiente = p.pagos.find((pg) => pg.estado === 'PENDIENTE');
       if (pendiente) {
-        await tx.pago.update({ where: { id: pendiente.id }, data: { estado: 'APROBADO', referencia: resultado.transaccionId } });
+        await tx.pago.update({
+          where: { id: pendiente.id },
+          data: { estado: 'APROBADO', referencia: resultado.transaccionId, ...(resultado.usuarioId && { usuarioId: resultado.usuarioId }) },
+        });
       } else {
         await tx.pago.create({
-          data: { pedidoId: p.id, metodo: 'PASARELA', estado: 'APROBADO', monto: p.total, referencia: resultado.transaccionId },
+          data: { pedidoId: p.id, metodo, estado: 'APROBADO', monto: p.total, referencia: resultado.transaccionId, usuarioId: resultado.usuarioId },
         });
       }
 
@@ -59,20 +65,22 @@ async function confirmarPago(pedidoId, resultado) {
     // Se cobró pero ya no hay stock (o el monto no cuadra): queda registrado para devolver el dinero
     if (err.status === 409 || err.status === 400) {
       await prisma.pago.create({
-        data: { pedidoId, metodo: 'PASARELA', estado: 'APROBADO', monto: resultado.montoCentimos / 100, referencia: resultado.transaccionId },
+        data: { pedidoId, metodo, estado: 'APROBADO', monto: resultado.montoCentimos / 100, referencia: resultado.transaccionId },
       });
       await registrarAuditoria({ entidad: 'pedido', entidadId: pedidoId, accion: 'REEMBOLSO_PENDIENTE', motivo: err.message, datos: resultado });
       console.error('Pago aprobado que no se pudo asignar al pedido', pedidoId, err.message);
-      return;
+      return null;
     }
     throw err;
   }
 
-  if (!confirmado) return;
+  if (!confirmado) return null;
+  emitir(`usuario:${confirmado.clienteId}`, 'pedido:actualizado', { codigo: confirmado.codigo, estado: confirmado.estado });
   emitir('cocina', 'comanda:nueva', { pedido: confirmado.codigo, canal: 'WEB' });
   emitir('caja', 'pedido:web', { pedido: confirmado.codigo });
   emitir('publico', 'stock:actualizado', { fecha: pedidos.fechaStock(confirmado) });
   correos.enviarConfirmacion(confirmado, confirmado.cliente).catch((e) => console.error('Correo de confirmación no enviado', e.message));
+  return confirmado;
 }
 
 async function registrarRechazo(pedidoId, resultado) {

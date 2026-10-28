@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import QRCode from 'qrcode';
 import { api, mensajeError, soles } from '../lib/api';
+import { obtenerSocket } from '../lib/socket';
 import { fechaHoraLima } from '../lib/fechas';
 import { textoCorte } from '../context/CarritoContext';
 import { Aviso, Boton, Insignia, Tarjeta } from '../components/ui';
@@ -40,6 +41,28 @@ export default function PedidoDetalle() {
       .catch((e) => setError(mensajeError(e)));
   }, [codigo]);
 
+  // Mientras la caja verifica el Yape: aviso al instante por socket y, por si se corta, consulta cada 20 s
+  const verificando = pedido?.estado === 'VERIFICANDO_PAGO';
+  useEffect(() => {
+    if (!verificando) return undefined;
+    const recargar = () =>
+      api.get(`/pedidos/${codigo}`).then(({ data }) => {
+        if (data.estado === 'VERIFICANDO_PAGO') return;
+        setPedido(data);
+        if (data.estado === 'CONFIRMADO') setAviso('¡Pago confirmado! Tu pedido ya está en preparación. Este es tu código de recojo.');
+      }, () => {});
+    const alActualizar = (d) => d.codigo === codigo && recargar();
+    const socket = obtenerSocket();
+    socket.on('pedido:actualizado', alActualizar);
+    socket.on('connect', recargar);
+    const id = setInterval(recargar, 20000);
+    return () => {
+      socket.off('pedido:actualizado', alActualizar);
+      socket.off('connect', recargar);
+      clearInterval(id);
+    };
+  }, [verificando, codigo]);
+
   async function cancelar() {
     setError('');
     try {
@@ -74,9 +97,18 @@ export default function PedidoDetalle() {
 
       {pedido.codigoRecojo && <CodigoRecojo codigo={pedido.codigoRecojo} />}
 
+      {verificando && (
+        <Aviso tipo="info">
+          <p className="font-medium">Estamos verificando tu pago Yape</p>
+          <p className="mt-1">
+            Operación {pedido.pago?.referencia}. En cuanto lo confirmemos verás aquí tu código de recojo; no necesitas recargar la página. Suele
+            tomar unos minutos dentro del horario de atención.
+          </p>
+        </Aviso>
+      )}
       {pedido.estado === 'PENDIENTE_PAGO' && (
-        <Aviso tipo="alerta">
-          Este pedido aún no está pagado.{' '}
+        <Aviso tipo={pedido.pago?.observacion ? 'error' : 'alerta'}>
+          {pedido.pago?.observacion ? `No pudimos confirmar tu Yape: ${pedido.pago.observacion}.` : 'Este pedido aún no está pagado.'}{' '}
           <Link to={`/pagar/${pedido.codigo}`} className="font-medium underline">
             Ir a pagar
           </Link>

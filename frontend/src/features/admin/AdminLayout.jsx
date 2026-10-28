@@ -5,6 +5,7 @@ const SECCIONES = [
   { to: '/admin/productos', texto: 'Productos' },
   { to: '/admin/stock', texto: 'Stock del día' },
   { to: '/admin/preventa', texto: 'Preventa web' },
+  { to: '/admin/yape', texto: 'Pagos Yape' },
   { to: '/admin/usuarios', texto: 'Usuarios' },
   { to: '/admin/reclamos', texto: 'Reclamos' },
   { to: '/admin/negocio', texto: 'Negocio' },
