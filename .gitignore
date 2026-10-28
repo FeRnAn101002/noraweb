@@ -13,3 +13,6 @@ backend/uploads/*
 
 # Originales de la sesión de fotos (la web usa las versiones optimizadas en frontend/src/assets/fotos)
 Imagenes/
+
+# Destino y secretos del despliegue (solo en tu equipo)
+deploy/*.local
