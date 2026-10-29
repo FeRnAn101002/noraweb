@@ -120,12 +120,21 @@ Flujo: catálogo (elige el día) → carrito (corte y nota) → `/checkout` (hor
 
 ### Pasarela
 
-`PASARELA` en `backend/.env` elige la implementación (ambas cumplen la misma interfaz):
+`PASARELA` en `backend/.env` elige la implementación (todas cumplen la misma interfaz):
 
 | Valor | Uso |
 |---|---|
 | `simulador` (por defecto) | Desarrollo sin credenciales: botones "Simular pago aprobado / rechazado". Desactivado en producción. |
-| `izipay` | Formulario incrustado de Izipay (tarjeta y Yape). Requiere las claves de API REST. |
+| `yape` | **Usado en producción.** QR y número Yape del negocio; la caja confirma cada pago. Sin comisión. |
+| `izipay` | Formulario incrustado de Izipay (tarjeta y Yape). Requiere las claves de API REST. Desactivado por decisión del negocio. |
+
+Con **Yape**:
+
+1. En *Administración → Negocio → Pago con Yape* se cargan el celular, el titular y el QR (Mi QR → Descargar en la app).
+2. El cliente yapea y reporta su número de operación; el pedido queda **Verificando tu Yape** y ya no vence.
+3. En *Caja → Pagos Yape* (o *Administración → Pagos Yape*) suena un aviso; se busca el pago en la app y se
+   pulsa **Sí llegó, confirmar** o **No llegó** con un motivo. El cliente ve el resultado al instante.
+4. Las devoluciones de pedidos cancelados se hacen a mano desde la app de Yape.
 
 Para usar **Izipay sandbox**:
 
