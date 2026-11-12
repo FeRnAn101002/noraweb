@@ -29,6 +29,12 @@ function aFormulario(p) {
   };
 }
 
+function datosFoto(archivo) {
+  const datos = new FormData();
+  datos.append('imagen', archivo);
+  return datos;
+}
+
 function FormularioProducto({ inicial, categorias, productos, onGuardado, onCancelar }) {
   const esNuevo = !inicial.id;
   const [form, setForm] = useState(inicial);
@@ -37,6 +43,10 @@ function FormularioProducto({ inicial, categorias, productos, onGuardado, onCanc
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [subiendo, setSubiendo] = useState(false);
+  // Producto nuevo: la foto elegida se sube apenas se crea el producto
+  const [fotoPendiente, setFotoPendiente] = useState(null);
+  const vistaPrevia = useMemo(() => (fotoPendiente ? URL.createObjectURL(fotoPendiente) : ''), [fotoPendiente]);
+  useEffect(() => () => vistaPrevia && URL.revokeObjectURL(vistaPrevia), [vistaPrevia]);
 
   const bases = productos.filter((p) => p.tipoStock === 'DIARIO' && !p.productoBaseId && p.id !== form.id);
   const poner = (campo, valor) => {
@@ -71,7 +81,15 @@ function FormularioProducto({ inicial, categorias, productos, onGuardado, onCanc
 
     setGuardando(true);
     try {
-      const { data } = esNuevo ? await api.post('/admin/productos', datos) : await api.patch(`/admin/productos/${form.id}`, datos);
+      let { data } = esNuevo ? await api.post('/admin/productos', datos) : await api.patch(`/admin/productos/${form.id}`, datos);
+      if (esNuevo && fotoPendiente) {
+        try {
+          data = (await api.post(`/admin/productos/${data.id}/imagen`, datosFoto(fotoPendiente))).data;
+        } catch (err) {
+          // El producto ya existe: la foto se puede volver a subir desde "Editar"
+          setError(`Producto creado, pero la foto no se subió: ${mensajeError(err)}`);
+        }
+      }
       onGuardado(data, esNuevo);
     } catch (err) {
       setErrores(erroresPorCampo(err));
@@ -86,11 +104,10 @@ function FormularioProducto({ inicial, categorias, productos, onGuardado, onCanc
     e.target.value = '';
     if (!archivo) return;
     if (archivo.size > 2 * 1024 * 1024) return setError('La imagen no debe pesar más de 2 MB');
-    const datos = new FormData();
-    datos.append('imagen', archivo);
+    if (esNuevo) return setFotoPendiente(archivo);
     setSubiendo(true);
     try {
-      const { data } = await api.post(`/admin/productos/${form.id}/imagen`, datos);
+      const { data } = await api.post(`/admin/productos/${form.id}/imagen`, datosFoto(archivo));
       setForm((f) => ({ ...f, imagenUrl: data.imagenUrl }));
       onGuardado(data, false, true);
     } catch (err) {
@@ -186,20 +203,24 @@ function FormularioProducto({ inicial, categorias, productos, onGuardado, onCanc
           Visible en el catálogo y en el salón
         </label>
 
-        {!esNuevo && (
-          <div className="flex items-center gap-4 sm:col-span-2">
-            <div className="grid h-20 w-24 shrink-0 place-items-center overflow-hidden rounded-sm bg-maiz-soft text-2xl text-ink">
-              {form.imagenUrl ? <img src={form.imagenUrl} alt={`Foto de ${form.nombre}`} className="h-full w-full object-cover" /> : form.nombre.charAt(0)}
-            </div>
-            <label className="cursor-pointer">
-              <span className="inline-flex rounded-sm border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-mist">
-                {subiendo ? 'Subiendo…' : form.imagenUrl ? 'Cambiar foto' : 'Subir foto'}
-              </span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={subirImagen} disabled={subiendo} />
-              <span className="mt-1 block text-xs text-stone-500">JPG, PNG o WebP, hasta 2 MB</span>
-            </label>
+        <div className="flex items-center gap-4 sm:col-span-2">
+          <div className="grid h-20 w-24 shrink-0 place-items-center overflow-hidden rounded-sm bg-maiz-soft text-2xl text-ink">
+            {form.imagenUrl || vistaPrevia ? (
+              <img src={form.imagenUrl || vistaPrevia} alt={`Foto de ${form.nombre || 'el producto'}`} className="h-full w-full object-cover" />
+            ) : (
+              form.nombre.charAt(0)
+            )}
           </div>
-        )}
+          <label className="cursor-pointer">
+            <span className="inline-flex rounded-sm border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-mist">
+              {subiendo ? 'Subiendo…' : form.imagenUrl || vistaPrevia ? 'Cambiar foto' : 'Elegir foto'}
+            </span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={subirImagen} disabled={subiendo || guardando} />
+            <span className="mt-1 block text-xs text-stone-500">
+              JPG, PNG o WebP, hasta 2 MB{esNuevo && ' · se sube al crear el producto'}
+            </span>
+          </label>
+        </div>
 
         {error && (
           <Aviso tipo="error" className="sm:col-span-2">
@@ -315,7 +336,7 @@ export default function ProductosAdmin() {
     cargar();
     if (esNuevo) {
       setEditando(aFormulario(producto));
-      setAviso(`Producto creado. Ahora puedes subir su foto.`);
+      setAviso(producto.imagenUrl ? 'Producto creado con su foto.' : 'Producto creado. Ahora puedes subir su foto.');
     } else if (!soloImagen) {
       setEditando(null);
       setAviso('Cambios guardados');
