@@ -114,7 +114,7 @@ function Hero({ catalogo, fecha, hoy }) {
             {linea('Nora', 2)}
           </h1>
           <p className="mt-6 max-w-lg text-lg text-ink/85 motion-safe:animate-aparecer sm:text-xl sm:leading-8" style={{ animationDelay: '500ms' }}>
-            Hecho cada madrugada con la receta de doña Nora. Pide hoy, paga en línea y recógelo a tu hora, sin hacer cola.
+            Hecho cada madrugada con la receta de doña Nora. Pide hoy, paga con Yape y recógelo a tu hora, sin hacer cola.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3 motion-safe:animate-aparecer" style={{ animationDelay: '600ms' }}>
             <Link
@@ -521,11 +521,159 @@ function MuestraProducto({ producto }) {
   );
 }
 
+// Cómo funciona: cada paso muestra en miniatura la pantalla que el cliente verá
+function PasoDia() {
+  return (
+    <div className="space-y-3" aria-hidden="true">
+      <div className="flex gap-1.5">
+        {['Hoy', 'Mañana', 'Sáb'].map((d, i) => (
+          <span key={d} className={`rounded-full px-3 py-1 text-xs font-semibold ${i === 0 ? 'bg-chacra text-white' : 'bg-white text-ink ring-1 ring-porcelain'}`}>
+            {d}
+          </span>
+        ))}
+      </div>
+      {[
+        ['Pastel de choclo dulce', 'Quedan 12'],
+        ['Humita salada', 'Quedan 5'],
+      ].map(([nombre, quedan]) => (
+        <div key={nombre} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-porcelain">
+          <span className="text-ink">{nombre}</span>
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-panca-oscuro">
+            <span className="h-2 w-2 rounded-full bg-panca motion-safe:animate-latido" />
+            {quedan}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Patrón decorativo con aspecto de QR (no es un código real)
+const LADO_QR = 17;
+// Celdas fijas generadas una sola vez con una secuencia pseudoaleatoria determinista
+const CELDAS_QR = (() => {
+  const celdas = [];
+  let semilla = 7;
+  const fuera = (x, y) => (x < 8 && y < 8) || (x > LADO_QR - 9 && y < 8) || (x < 8 && y > LADO_QR - 9);
+  for (let y = 0; y < LADO_QR; y++) {
+    for (let x = 0; x < LADO_QR; x++) {
+      semilla = (semilla * 1103515245 + 12345) % 2147483648;
+      if (!fuera(x, y) && semilla % 100 < 48) celdas.push([x, y]);
+    }
+  }
+  return celdas;
+})();
+
+function QrDecorativo({ className = '' }) {
+  const marco = (x, y) => (
+    <g key={`m${x}${y}`}>
+      <rect x={x} y={y} width="7" height="7" />
+      <rect x={x + 1} y={y + 1} width="5" height="5" fill="white" />
+      <rect x={x + 2} y={y + 2} width="3" height="3" />
+    </g>
+  );
+  return (
+    <svg viewBox={`0 0 ${LADO_QR} ${LADO_QR}`} className={className} shapeRendering="crispEdges" fill="currentColor">
+      {CELDAS_QR.map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
+      ))}
+      {marco(0, 0)}
+      {marco(LADO_QR - 7, 0)}
+      {marco(0, LADO_QR - 7)}
+    </svg>
+  );
+}
+
+function PasoYape() {
+  return (
+    <div className="flex items-center gap-4 rounded-xl bg-white p-3 ring-1 ring-porcelain" aria-hidden="true">
+      <div className="rounded-lg bg-[#742284] p-2 text-[#742284]">
+        <div className="rounded bg-white p-1">
+          <QrDecorativo className="h-14 w-14" />
+        </div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-charcoal">Yapea al negocio</p>
+        <p className="font-display text-2xl font-black text-ink">S/ 14.00</p>
+        <p className="relative mt-1 h-6 text-xs font-semibold">
+          <span data-estado-inicial className="absolute inset-0 flex items-center gap-1.5 text-maiz-oscuro">
+            <span className="h-2 w-2 rounded-full bg-maiz" />
+            Verificando tu pago…
+          </span>
+          <span data-estado-final className="absolute inset-0 flex items-center gap-1.5 text-panca-oscuro">
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d="m3 8.5 3 3 7-7" />
+            </svg>
+            Pago confirmado
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PasoRecojo() {
+  return (
+    <div className="flex items-center gap-4 rounded-xl bg-white p-3 ring-1 ring-porcelain" aria-hidden="true">
+      <QrDecorativo className="h-[4.5rem] w-[4.5rem] text-ink" />
+      <div>
+        <p className="text-xs text-charcoal">Código de recojo</p>
+        <p className="font-mono text-2xl font-bold tracking-[0.2em] text-ink">7J22VM</p>
+        <p className="text-xs text-charcoal">Hoy · 12:30 p. m.</p>
+      </div>
+    </div>
+  );
+}
+
 const PASOS = [
-  { titulo: 'Elige día y productos', texto: 'Mira lo que queda en tiempo real y arma tu pedido hasta con 7 días de anticipación.' },
-  { titulo: 'Paga en línea', texto: 'Con tarjeta o Yape. Separamos tus productos mientras completas el pago.' },
-  { titulo: 'Recoge sin hacer cola', texto: 'Muestra tu código de recojo en caja a la hora que elegiste. Te lo enviamos por correo.' },
+  {
+    titulo: 'Elige día y productos',
+    texto: 'Mira cuánto queda de cada producto, al instante, y arma tu pedido hasta con 7 días de anticipación.',
+    vista: PasoDia,
+  },
+  {
+    titulo: 'Paga con Yape',
+    texto: 'Escanea el QR del negocio y avísanos tu número de operación. Separamos tus productos mientras confirmamos el pago.',
+    vista: PasoYape,
+  },
+  {
+    titulo: 'Recoge sin hacer cola',
+    texto: 'Apenas confirmamos tu Yape, ves tu código de recojo con QR. Muéstralo en caja a la hora que elegiste.',
+    vista: PasoRecojo,
+  },
 ];
+
+function ComoFunciona() {
+  const [ref, visible] = useRevelar({ umbral: 0.25 });
+  return (
+    <section id="como-funciona" className="scroll-mt-24 bg-maiz-soft">
+      <div ref={ref} data-revelar data-visible={visible} className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <h2 className="titular max-w-2xl text-5xl md:text-6xl">Pide y recoge sin hacer cola</h2>
+          <Link to="/pedir" className="inline-flex items-center rounded-full bg-chacra px-6 py-3 font-semibold text-white transition hover:bg-ink">
+            Hacer mi pedido
+          </Link>
+        </div>
+        <ol className="relative mt-12 grid gap-4 md:grid-cols-3 md:gap-6">
+          {/* Línea que une los tres pasos en pantallas anchas */}
+          <span className="absolute top-[3.75rem] right-[16%] left-[16%] hidden border-t-2 border-dashed border-maiz md:block" aria-hidden="true" />
+          {PASOS.map(({ titulo, texto, vista: Vista }, i) => (
+            <li key={titulo} data-marcador style={{ '--orden': i }} className="relative flex flex-col rounded-3xl bg-white p-6 ring-1 ring-porcelain md:p-8">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-maiz font-display text-2xl font-black text-ink ring-8 ring-white" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 className="mt-5 text-lg font-semibold">{titulo}</h3>
+              <p className="mt-2 text-charcoal">{texto}</p>
+              <div className="mt-6 rounded-2xl bg-mist p-4 md:mt-auto md:pt-4">
+                <Vista />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
 
 export default function Inicio() {
   const carrito = useCarrito();
@@ -542,22 +690,7 @@ export default function Inicio() {
       <NuestraHistoria />
       <Reconocimientos />
 
-      <section id="como-funciona" className="scroll-mt-24 bg-maiz-soft">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28">
-          <h2 className="titular max-w-2xl text-5xl md:text-6xl">Pide y recoge sin hacer cola</h2>
-          <ol className="mt-12 grid gap-4 md:grid-cols-3 md:gap-6">
-            {PASOS.map((p, i) => (
-              <li key={p.titulo} className="rounded-3xl bg-white p-8 ring-1 ring-porcelain md:p-10">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-maiz font-display text-3xl font-black text-ink" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <h3 className="mt-6 text-lg font-medium">{p.titulo}</h3>
-                <p className="mt-2 text-charcoal">{p.texto}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <ComoFunciona />
 
       <SeccionGaleria />
 

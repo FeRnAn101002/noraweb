@@ -215,6 +215,29 @@
   }
 }
 
+/* Cómo funciona: el pago Yape pasa de "Verificando" a "Confirmado" una vez, al entrar en vista */
+@keyframes estado-sale {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes estado-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+[data-revelar]:not([data-visible="true"]) [data-estado-final] {
+  opacity: 0;
+}
+[data-revelar][data-visible="true"] [data-estado-inicial] {
+  animation: estado-sale 300ms var(--ease-salida) 1900ms both;
+}
+[data-revelar][data-visible="true"] [data-estado-final] {
+  animation: estado-entra 380ms var(--ease-salida) 2150ms both;
+}
+
 /* Movimiento reducido: sin animaciones ni transiciones si la persona lo pidió en su sistema */
 @media (prefers-reduced-motion: reduce) {
   *,
