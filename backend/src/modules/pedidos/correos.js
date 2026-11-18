@@ -9,7 +9,7 @@ function fechaHora(fecha) {
   return new Intl.DateTimeFormat('es-PE', { dateStyle: 'full', timeStyle: 'short', timeZone: 'America/Lima' }).format(fecha);
 }
 
-// RF08: confirmación con el código de recojo
+// RF06: confirmación con el código de recojo
 function enviarConfirmacion(pedido, cliente) {
   const filas = pedido.items
     .map(

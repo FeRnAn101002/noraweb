@@ -1,4 +1,4 @@
-// Atención en salón (CU07 Gestionar mesas, CU08 Registrar pedido en salón; RF10, RF11, RF12, RF17; RN10, RN11).
+// Atención en salón (CU07 Gestionar mesas, CU08 Registrar pedido en salón; RF08, RF09, RF11; RN10, RN11).
 // Una mesa está ocupada mientras tenga un pedido de salón abierto; las mesas unidas comparten un solo pedido.
 const { Prisma } = require('@prisma/client');
 const prisma = require('../../lib/prisma');
@@ -218,7 +218,7 @@ async function liberar(codigo, usuario) {
   avisarSalon('mesa:actualizada', { pedido: codigo });
 }
 
-// RF11 + RF17: envía una ronda a cocina y descuenta el stock al instante
+// RF09 + RF11: envía una ronda a cocina y descuenta el stock al instante
 async function enviarComanda(codigo, items, usuario) {
   const fecha = hoyLima();
   const ids = [...new Set(items.map((i) => i.productoId))];
@@ -264,7 +264,7 @@ async function enviarComanda(codigo, items, usuario) {
   return aDto(resultado.pedido);
 }
 
-// RF12 / RN10: anular (total o parcialmente) un ítem con motivo. Si cocina aún no lo empezó, el stock vuelve.
+// RF09 / RN10: anular (total o parcialmente) un ítem con motivo. Si cocina aún no lo empezó, el stock vuelve.
 async function anularItem(itemId, { cantidad, motivo }, usuario) {
   const resultado = await prisma.$transaction(async (tx) => {
     const item = await tx.pedidoItem.findUnique({ where: { id: itemId }, include: { pedido: true, comanda: true, producto: true } });
@@ -315,7 +315,7 @@ async function anularItem(itemId, { cantidad, motivo }, usuario) {
   return { ...(await detalle(resultado.codigo)), stockDevuelto: resultado.stockDevuelto };
 }
 
-// RF12: cambiar corte o nota mientras cocina no haya empezado
+// RF09: cambiar corte o nota mientras cocina no haya empezado
 async function editarItem(itemId, { corte, nota, motivo }, usuario) {
   const codigo = await prisma.$transaction(async (tx) => {
     const item = await tx.pedidoItem.findUnique({ where: { id: itemId }, include: { pedido: true, comanda: true, producto: true } });

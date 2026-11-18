@@ -88,7 +88,7 @@ describe('Mesas (CU07, RN11)', () => {
   });
 });
 
-describe('Pedido en salón (CU08, RF11, RF12, RF17)', () => {
+describe('Pedido en salón (CU08, RF09, RF11)', () => {
   let codigo;
 
   test('enviar a cocina descuenta stock y crea la comanda; sin stock suficiente no envía nada', async () => {

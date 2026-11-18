@@ -1,4 +1,4 @@
-// Pantalla de cocina (CU11 Atender comandas, RF15): comandas de salón y de pedidos web del día, en tiempo real.
+// Pantalla de cocina (CU11 Atender comandas, RF10): comandas de salón y de pedidos web del día, en tiempo real.
 const prisma = require('../../lib/prisma');
 const { ErrorHttp } = require('../../lib/errores');
 const { hoyLima, sumarDias, instanteLima } = require('../../lib/fechas');

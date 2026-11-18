@@ -1,4 +1,4 @@
-// Reportes (CU15, RF20): ventas por canal, productos más vendidos, demanda por día y métodos de pago.
+// Reportes (CU15, RF17): ventas por canal, productos más vendidos, demanda por día y métodos de pago.
 // "Fecha de venta": día de recojo para pedidos web y día de consumo para salón/mostrador, en hora de Lima.
 const { Prisma } = require('@prisma/client');
 const prisma = require('../../lib/prisma');

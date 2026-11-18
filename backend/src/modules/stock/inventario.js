@@ -1,4 +1,4 @@
-// Movimientos atómicos de stock (RF17). Se usan dentro de transacciones de venta:
+// Movimientos atómicos de stock (RF11). Se usan dentro de transacciones de venta:
 // el UPDATE condicional evita la sobreventa aunque dos ventas lleguen al mismo tiempo.
 const { ErrorHttp } = require('../../lib/errores');
 const { aFechaDb } = require('../../lib/fechas');
@@ -50,7 +50,7 @@ async function devolverStock(tx, { productoId, fecha, cantidad }) {
     WHERE producto_id = ${baseId} AND fecha = ${aFechaDb(fecha)}`;
 }
 
-// ───── Reservas durante el pago en línea (RF07, RN06) ─────
+// ───── Reservas durante el pago en línea (RF04, RN06) ─────
 // Para días sin producción registrada se usa el cupo de preventa; con producción, lo producido.
 
 async function datosMovimiento(tx, productoId, cantidad) {

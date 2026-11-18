@@ -1,4 +1,4 @@
-// Pedidos anticipados por web (CU04, CU06) y ciclo de vida de la reserva de stock (RF07, RN06, RN07).
+// Pedidos anticipados por web (CU04, CU06) y ciclo de vida de la reserva de stock (RF04, RN06, RN07).
 const prisma = require('../../lib/prisma');
 const { ErrorHttp } = require('../../lib/errores');
 const { obtenerConfig } = require('../../lib/configuracion');

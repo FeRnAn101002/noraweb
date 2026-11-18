@@ -412,7 +412,7 @@ model Comprobante {
 
 // ───────────── Transversal ─────────────
 
-// Historial de cambios con usuario, fecha y motivo (RF12, RN10, ajustes de stock, anulaciones)
+// Historial de cambios con usuario, fecha y motivo (RF20, RN10, ajustes de stock, anulaciones)
 model Auditoria {
   id        Int      @id @default(autoincrement())
   usuarioId Int?     @map("usuario_id")

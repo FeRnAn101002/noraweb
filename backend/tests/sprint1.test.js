@@ -120,7 +120,7 @@ describe('Stock del día (CU12)', () => {
     expect(res.status).toBe(400);
   });
 
-  test('dos ventas simultáneas no pueden sobrevender (RF17)', async () => {
+  test('dos ventas simultáneas no pueden sobrevender (RF11)', async () => {
     const { body: producto } = await crearProducto();
     await prisma.stockDiario.create({ data: { productoId: producto.id, fecha: aFechaDb(hoyLima()), produccion: 5 } });
 
