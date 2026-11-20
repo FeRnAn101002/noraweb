@@ -82,6 +82,20 @@
     font-weight: 700;
     line-height: 1.05;
   }
+  /* Casillas, opciones y barras de desplazamiento con los colores de la marca */
+  :root {
+    accent-color: var(--color-panca-oscuro);
+    scrollbar-color: var(--color-steel) var(--color-mist);
+  }
+  /* Titulares sin una palabra suelta en la última línea y párrafos con mejores cortes */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
     @apply bg-maiz-soft text-ink;
   }
