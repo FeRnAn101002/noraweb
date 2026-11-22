@@ -1,6 +1,7 @@
 const { Server } = require('socket.io');
 const env = require('../config/env');
 const { verificarToken } = require('../middlewares/auth');
+const prisma = require('../lib/prisma');
 
 // Salas por rol: el personal recibe solo los eventos de su área.
 // Eventos previstos en el SAD: "stock:actualizado", "comanda:nueva", "pedido:listo".
@@ -11,15 +12,26 @@ let io = null;
 function iniciarSockets(httpServer) {
   io = new Server(httpServer, { cors: { origin: env.corsOrigin } });
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
     if (!token) return next(); // clientes anónimos: solo reciben el stock público
+    let payload;
     try {
-      const payload = verificarToken(token);
-      socket.data.usuario = { id: Number(payload.sub), rol: payload.rol };
-      next();
+      payload = verificarToken(token);
     } catch {
-      next(new Error('Token no válido'));
+      return next(new Error('Token no válido'));
+    }
+    try {
+      // Igual que en la API: el rol sale de la base de datos y una cuenta desactivada o con clave
+      // temporal pendiente se conecta como anónima (solo recibe el stock público)
+      const usuario = await prisma.usuario.findUnique({
+        where: { id: Number(payload.sub) },
+        select: { id: true, rol: true, activo: true, debeCambiarClave: true },
+      });
+      if (usuario?.activo && !usuario.debeCambiarClave) socket.data.usuario = { id: usuario.id, rol: usuario.rol };
+      next();
+    } catch (err) {
+      next(err);
     }
   });
 

@@ -62,8 +62,8 @@ router.post(
   },
 );
 
-// Simulador de pagos: solo cuando PASARELA=simulador y fuera de producción
-if (env.pasarela === 'simulador' && env.nodeEnv !== 'production') {
+// Simulador de pagos: solo cuando PASARELA=simulador y en desarrollo o pruebas
+if (env.pasarela === 'simulador' && env.permiteSimulador) {
   router.post('/simulador/:codigo', autenticar, validar(z.object({ aprobar: z.boolean() })), async (req, res) => {
     const pedido = await pedidos.buscarDelCliente(req.usuario, req.params.codigo);
     if (pedido.estado !== 'PENDIENTE_PAGO') throw new ErrorHttp(409, 'Este pedido ya no espera pago');

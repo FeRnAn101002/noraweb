@@ -10,8 +10,8 @@ const PASARELAS = { izipay, simulador, yape };
 function pasarelaActiva() {
   const pasarela = PASARELAS[env.pasarela];
   if (!pasarela) throw new Error(`PASARELA desconocida: ${env.pasarela}`);
-  if (pasarela === simulador && env.nodeEnv === 'production') {
-    throw new Error('El simulador de pagos no puede usarse en producción');
+  if (pasarela === simulador && !env.permiteSimulador) {
+    throw new Error('El simulador de pagos solo puede usarse en desarrollo y pruebas');
   }
   return pasarela;
 }

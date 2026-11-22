@@ -34,9 +34,16 @@ async function registrarCliente({ nombres, email, celular, password }) {
   return { token: firmarToken(usuario), usuario: usuarioPublico(usuario) };
 }
 
+// Hash de relleno: se compara cuando el usuario no existe para que la respuesta tarde lo mismo
+// y no revele qué correos están registrados
+const HASH_FALSO = bcrypt.hashSync('noraweb-hash-de-relleno', 10);
+
 // CU01 flujo 5a: tras 5 intentos fallidos se bloquea el acceso 15 minutos
 async function verificarCredencial(usuario, valor, hash) {
-  if (!usuario || !usuario.activo || !hash) throw new ErrorHttp(401, 'Correo o clave incorrectos');
+  if (!usuario || !usuario.activo || !hash) {
+    await bcrypt.compare(valor, HASH_FALSO);
+    throw new ErrorHttp(401, 'Correo o clave incorrectos');
+  }
 
   if (usuario.bloqueadoHasta && usuario.bloqueadoHasta > new Date()) {
     throw new ErrorHttp(423, 'Cuenta bloqueada temporalmente por intentos fallidos. Intenta en 15 minutos');
@@ -68,8 +75,9 @@ async function login({ email, password }) {
 
 // Ingreso rápido del personal en los equipos del local
 async function loginPin({ email, pin }) {
-  const usuario = await prisma.usuario.findUnique({ where: { email } });
-  if (usuario && usuario.rol === 'CLIENTE') throw new ErrorHttp(401, 'Correo o clave incorrectos');
+  const encontrado = await prisma.usuario.findUnique({ where: { email } });
+  // Los clientes no usan PIN: se tratan como si el usuario no existiera (misma respuesta y mismo tiempo)
+  const usuario = encontrado?.rol === 'CLIENTE' ? null : encontrado;
   return verificarCredencial(usuario, pin, usuario?.pinHash);
 }
 

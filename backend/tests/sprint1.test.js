@@ -200,6 +200,13 @@ describe('Productos (CU13)', () => {
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .attach('imagen', Buffer.from('hola'), { filename: 'nota.txt', contentType: 'text/plain' });
     expect(malo.status).toBe(400);
+
+    // Un archivo que dice ser PNG pero no lo es también se rechaza
+    const falso = await request(app)
+      .post(`/api/admin/productos/${producto.id}/imagen`)
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .attach('imagen', Buffer.from('<script>alert(1)</script>'), { filename: 'falso.png', contentType: 'image/png' });
+    expect(falso.status).toBe(400);
   });
 
   test('solo el administrador gestiona productos', async () => {

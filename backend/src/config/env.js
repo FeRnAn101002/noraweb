@@ -49,5 +49,7 @@ const env = {
 };
 
 env.esDesarrollo = env.nodeEnv === 'development';
+// El simulador de pagos solo existe en desarrollo y pruebas; cualquier otro valor de NODE_ENV (incluso mal escrito) lo desactiva
+env.permiteSimulador = ['development', 'test'].includes(env.nodeEnv);
 
 module.exports = env;
