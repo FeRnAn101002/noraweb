@@ -10,7 +10,7 @@ Proyecto del curso Gestión de Proyectos de TI — UPT, 2026. Equipo CQV.
 | `docker-compose.yml` | MySQL 8.4, Mailpit (correo de prueba) y Adminer (visor de BD) |
 | `docker/mysql/init/` | Script de permisos para el usuario de desarrollo |
 
-> **Importante:** el código vive fuera de Google Drive (`C:\dev\noraweb`). Drive no soporta bien
+> **Importante:** no guardes el proyecto dentro de Google Drive: Drive no soporta bien
 > `node_modules` ni `.git`. El respaldo del código es GitHub (riesgo R10 del FD01).
 
 ## Requisitos
@@ -104,6 +104,13 @@ npm test   # requiere los contenedores levantados y la BD sembrada
 - `backend/tests/reglas.test.js`: horarios de recojo (RN03, RN04), cancelación (RN07), preventa y firma HMAC de Izipay.
 - `backend/tests/sprint2.test.js`: reserva de stock, pago aprobado/rechazado, vencimiento a los 10 min, IPN (firma,
   idempotencia, monto alterado, pago tardío) y cancelación con devolución.
+- `backend/tests/reclamos.test.js`: Libro de Reclamaciones (plazo de 15 días hábiles, hoja virtual) y datos del negocio.
+- `backend/tests/sprint3.test.js`: mesas (unir, separar), pedido en salón y pedidos web en cocina.
+- `backend/tests/sprint4.test.js`: caja (sesión, cobro y división de cuentas, mostrador), recojo de pedidos web y reportes.
+- `backend/tests/yape.test.js`: pago con Yape reportado por el cliente y verificado en caja.
+
+Las mismas pruebas y la compilación del frontend se ejecutan en GitHub Actions (`.github/workflows/ci.yml`)
+en cada `push` y `pull request`.
 
 ## Pedidos anticipados y pagos (Sprint 2)
 
