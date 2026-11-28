@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import QRCode from 'qrcode';
 import { api, mensajeError, soles } from '../lib/api';
 import { obtenerSocket } from '../lib/socket';
-import { fechaHoraLima } from '../lib/fechas';
+import { fechaHoraLima, horaLima } from '../lib/fechas';
 import { textoCorte } from '../context/CarritoContext';
 import { Aviso, Boton, Insignia, Tarjeta } from '../components/ui';
 import { ESTADOS } from './MisPedidos';
@@ -32,7 +32,13 @@ export default function PedidoDetalle() {
   const [pedido, setPedido] = useState(null);
   const [error, setError] = useState('');
   const [confirmando, setConfirmando] = useState(false);
-  const [aviso, setAviso] = useState(location.state?.recienPagado ? 'Pago aprobado. Te enviamos la confirmación por correo.' : '');
+  const [aviso, setAviso] = useState(
+    location.state?.recienPagado
+      ? 'Pago aprobado. Te enviamos la confirmación por correo.'
+      : location.state?.solicitado
+        ? 'Solicitud enviada. Te avisaremos aquí apenas la revisemos; no se te cobró nada.'
+        : '',
+  );
 
   useEffect(() => {
     api
@@ -41,15 +47,18 @@ export default function PedidoDetalle() {
       .catch((e) => setError(mensajeError(e)));
   }, [codigo]);
 
-  // Mientras la caja verifica el Yape: aviso al instante por socket y, por si se corta, consulta cada 20 s
-  const verificando = pedido?.estado === 'VERIFICANDO_PAGO';
+  // Mientras el negocio revisa la solicitud o la caja verifica el Yape: aviso al instante por socket y,
+  // por si se corta la conexión, consulta cada 20 s
+  const esperando = ['SOLICITADO', 'VERIFICANDO_PAGO'].includes(pedido?.estado) ? pedido.estado : null;
+  const verificando = esperando === 'VERIFICANDO_PAGO';
   useEffect(() => {
-    if (!verificando) return undefined;
+    if (!esperando) return undefined;
     const recargar = () =>
       api.get(`/pedidos/${codigo}`).then(({ data }) => {
-        if (data.estado === 'VERIFICANDO_PAGO') return;
+        if (data.estado === esperando) return;
         setPedido(data);
         if (data.estado === 'CONFIRMADO') setAviso('¡Pago confirmado! Tu pedido ya está en preparación. Este es tu código de recojo.');
+        else setAviso('');
       }, () => {});
     const alActualizar = (d) => d.codigo === codigo && recargar();
     const socket = obtenerSocket();
@@ -61,7 +70,7 @@ export default function PedidoDetalle() {
       socket.off('connect', recargar);
       clearInterval(id);
     };
-  }, [verificando, codigo]);
+  }, [esperando, codigo]);
 
   async function cancelar() {
     setError('');
@@ -106,9 +115,22 @@ export default function PedidoDetalle() {
           </p>
         </Aviso>
       )}
+      {pedido.estado === 'SOLICITADO' && (
+        <Aviso tipo="info">
+          <p className="font-medium">Esperando la aprobación del negocio</p>
+          <p className="mt-1">
+            Revisamos que podamos prepararlo para ese día. Cuando lo aprobemos lo verás aquí, sin recargar la página, y tendrás un plazo para pagarlo
+            con Yape. Todavía no se te cobró nada.
+          </p>
+        </Aviso>
+      )}
       {pedido.estado === 'PENDIENTE_PAGO' && (
         <Aviso tipo={pedido.pago?.observacion ? 'error' : 'alerta'}>
-          {pedido.pago?.observacion ? `No pudimos confirmar tu Yape: ${pedido.pago.observacion}.` : 'Este pedido aún no está pagado.'}{' '}
+          {pedido.pago?.observacion
+            ? `No pudimos confirmar tu Yape: ${pedido.pago.observacion}.`
+            : pedido.aprobadoAt
+              ? `¡Aprobamos tu pedido! Págalo con Yape antes de las ${horaLima(pedido.reservaExpiraAt)}`
+              : 'Este pedido aún no está pagado.'}{' '}
           <Link to={`/pagar/${pedido.codigo}`} className="font-medium underline">
             Ir a pagar
           </Link>
@@ -147,14 +169,18 @@ export default function PedidoDetalle() {
         <Tarjeta>
           {!confirmando ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-stone-600">Puedes cancelar con devolución hasta 2 horas antes del recojo.</p>
+              <p className="text-sm text-stone-600">
+                {pedido.estado === 'SOLICITADO' ? 'Puedes cancelar tu solicitud; todavía no se te cobró nada.' : 'Puedes cancelar con devolución hasta 2 horas antes del recojo.'}
+              </p>
               <Boton variante="peligro" onClick={() => setConfirmando(true)}>
                 Cancelar pedido
               </Boton>
             </div>
           ) : (
             <div>
-              <p className="font-medium">¿Seguro que quieres cancelar? Te devolveremos {soles(pedido.total)}.</p>
+              <p className="font-medium">
+                {pedido.estado === 'SOLICITADO' ? '¿Seguro que quieres cancelar tu solicitud?' : `¿Seguro que quieres cancelar? Te devolveremos ${soles(pedido.total)}.`}
+              </p>
               <div className="mt-3 flex gap-2">
                 <Boton variante="peligro" onClick={cancelar}>
                   Sí, cancelar

@@ -60,7 +60,8 @@ export default function PreventaAdmin() {
         <div>
           <h1 className="text-4xl">Cupos de preventa web</h1>
           <p className="text-sm text-stone-600">
-            Cuántas unidades se pueden vender por la web para cada día, antes de que cocina registre la producción.
+            Opcional. Lo que pongas aquí se vende por la web al instante, sin pasar por aprobación. Cuando se acaba o no hay cupo, los clientes
+            igual pueden pedir y la solicitud te llega en Solicitudes para que la apruebes.
           </p>
         </div>
         <Boton variante="primario" disabled={pendientes === 0 || guardando} onClick={guardar}>

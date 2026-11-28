@@ -132,6 +132,7 @@ enum Canal {
 }
 
 enum EstadoPedido {
+  SOLICITADO // web: pedido para otro día que el negocio debe aprobar antes de cobrarlo
   PENDIENTE_PAGO // web: esperando a la pasarela
   VERIFICANDO_PAGO // web: el cliente reportó su Yape y caja debe confirmarlo
   ABIERTO // salón/mostrador: aún se agregan ítems
@@ -159,6 +160,7 @@ model Pedido {
   fechaRecojo        DateTime?    @map("fecha_recojo")
   codigoRecojo       String?      @unique @map("codigo_recojo") @db.VarChar(8)
   reservaExpiraAt    DateTime?    @map("reserva_expira_at")
+  aprobadoAt         DateTime?    @map("aprobado_at") // el negocio aprobó la solicitud; desde ahí corre el plazo para pagar
   total              Decimal      @default(0) @db.Decimal(10, 2)
   nota               String?      @db.VarChar(255)
   datosComprobante   Json?        @map("datos_comprobante") // boleta/factura pedida por el cliente web

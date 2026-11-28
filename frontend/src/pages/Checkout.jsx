@@ -4,6 +4,7 @@ import { api, mensajeError, soles } from '../lib/api';
 import { fechaLarga } from '../lib/fechas';
 import { textoCorte, useCarrito } from '../context/CarritoContext';
 import { useAuth } from '../context/AuthContext';
+import { useCatalogo } from '../lib/useCatalogo';
 import { Aviso, Boton, Campo, Tarjeta, claseInput, erroresPorCampo, useEnfocarError } from '../components/ui';
 
 // CU04: elegir hora de recojo, datos de comprobante y confirmar para pagar
@@ -21,6 +22,10 @@ export default function Checkout() {
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const creado = useRef(false);
+  // RN04: si algún producto es "A pedido" para ese día, el pedido se envía como solicitud y se paga al aprobarse
+  const { catalogo } = useCatalogo(carrito.fecha);
+  const productos = catalogo?.categorias.flatMap((c) => c.productos) ?? [];
+  const esSolicitud = carrito.items.some((i) => productos.find((p) => p.id === i.productoId)?.estado === 'A_PEDIDO');
 
   useEffect(() => {
     setHora('');
@@ -75,7 +80,9 @@ export default function Checkout() {
         aceptaTerminos: true,
       });
       creado.current = true;
-      navigate(`/pagar/${data.pedido.codigo}`, { state: data });
+      // Para otro día sin cupo el pedido queda como solicitud: se paga recién cuando el negocio lo aprueba
+      if (data.pago) navigate(`/pagar/${data.pedido.codigo}`, { state: data });
+      else navigate(`/pedidos/${data.pedido.codigo}`, { state: { solicitado: true } });
       carrito.vaciar();
     } catch (err) {
       setErrores(erroresPorCampo(err));
@@ -178,7 +185,7 @@ export default function Checkout() {
             <span>Total</span>
             <span>{soles(carrito.total)}</span>
           </div>
-          <p className="text-xs text-stone-500">Incluye IGV. Pagas en línea con tarjeta o Yape.</p>
+          <p className="text-xs text-stone-500">Incluye IGV. Pagas con Yape al número del negocio.</p>
 
           <label className="mt-4 flex items-start gap-2 text-sm">
             <input
@@ -199,13 +206,19 @@ export default function Checkout() {
             </span>
           </label>
           {errores.aceptaTerminos && <p className="mt-1 text-xs text-red-700">{errores.aceptaTerminos}</p>}
+          {esSolicitud && (
+            <Aviso tipo="info" className="mt-3">
+              Para ese día tu pedido queda como <strong>solicitud</strong>: te avisamos apenas lo aprobemos y recién ahí lo pagas con Yape. No se cobra
+              nada ahora.
+            </Aviso>
+          )}
           {error && (
             <Aviso tipo="error" className="mt-3">
               {error}
             </Aviso>
           )}
           <Boton variante="primario" tamano="lg" className="mt-4 w-full" disabled={enviando || horarios?.horarios.length === 0}>
-            {enviando ? 'Separando tus productos…' : `Ir a pagar ${soles(carrito.total)}`}
+            {enviando ? 'Enviando…' : esSolicitud ? `Enviar solicitud de ${soles(carrito.total)}` : `Ir a pagar ${soles(carrito.total)}`}
           </Boton>
         </Tarjeta>
       </aside>

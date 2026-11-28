@@ -103,9 +103,12 @@ describe('Pedido anticipado (CU04) y pago simulado (CU05)', () => {
     expect((await pedidoDb(primero.body.pedido.codigo)).estado).toBe('CANCELADO');
     expect((await stock()).reservado).toBe(4);
 
+    // Más de lo que da el cupo para otro día: queda como solicitud para que el negocio la apruebe (RN04)
     const exceso = await crearPedido(6);
-    expect(exceso.status).toBe(409);
-    expect((await stock()).reservado).toBe(4); // el intento fallido no cambia nada… y el anterior sigue vivo
+    expect(exceso.status).toBe(201);
+    expect(exceso.body).toMatchObject({ pedido: { estado: 'SOLICITADO' }, pago: null });
+    expect((await stock()).reservado).toBe(4); // la solicitud no reserva nada… y el pedido anterior sigue vivo
+    expect((await pedidoDb(segundo.body.pedido.codigo)).estado).toBe('PENDIENTE_PAGO');
   });
 
   test('pago aprobado: confirma, genera código de recojo y comanda, y pasa la reserva a vendido', async () => {

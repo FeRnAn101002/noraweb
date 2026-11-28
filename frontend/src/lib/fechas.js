@@ -26,3 +26,6 @@ export const fechaLarga = (iso) => mayuscula(fmtLargo.format(new Date(`${iso}T00
 // Fecha y hora de recojo (instante ISO) en Lima
 export const fechaHoraLima = (instante) =>
   mayuscula(new Intl.DateTimeFormat('es-PE', { dateStyle: 'full', timeStyle: 'short', timeZone: ZONA }).format(new Date(instante)));
+
+// Solo la hora (p. ej. "4:30 p. m.") de un instante, en Lima
+export const horaLima = (instante) => new Intl.DateTimeFormat('es-PE', { timeStyle: 'short', timeZone: ZONA }).format(new Date(instante));

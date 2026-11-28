@@ -52,4 +52,26 @@ function enviarCancelacion(pedido, cliente, reembolsado) {
   });
 }
 
-module.exports = { enviarConfirmacion, enviarCancelacion };
+// RN04: la solicitud para otro día fue aprobada y el cliente ya puede pagarla
+function enviarAprobacion(pedido, cliente) {
+  const plazo = new Intl.DateTimeFormat('es-PE', { timeStyle: 'short', dateStyle: 'medium', timeZone: 'America/Lima' }).format(pedido.reservaExpiraAt);
+  return enviarCorreo({
+    para: cliente.email,
+    asunto: `Pedido ${pedido.codigo} aprobado · págalo con Yape`,
+    texto:
+      `Hola ${cliente.nombres}, aprobamos tu pedido ${pedido.codigo} para el ${fechaHora(pedido.fechaRecojo)}.
+` +
+      `Págalo con Yape (${soles(pedido.total)}) antes de: ${plazo}.
+Pagar: ${env.urlPublica}/pagar/${pedido.codigo}`,
+  });
+}
+
+function enviarRechazo(pedido, cliente, motivo) {
+  return enviarCorreo({
+    para: cliente.email,
+    asunto: `Pedido ${pedido.codigo}: no pudimos aceptarlo`,
+    texto: `Hola ${cliente.nombres}, no pudimos aceptar tu pedido ${pedido.codigo}: ${motivo}. No se te cobró nada; puedes pedir para otro día.`,
+  });
+}
+
+module.exports = { enviarConfirmacion, enviarCancelacion, enviarAprobacion, enviarRechazo };

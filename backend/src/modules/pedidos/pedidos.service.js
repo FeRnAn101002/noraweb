@@ -1,4 +1,6 @@
-// Pedidos anticipados por web (CU04, CU06) y ciclo de vida de la reserva de stock (RF04, RN06, RN07).
+// Pedidos anticipados por web (CU04, CU06) y ciclo de vida de la reserva de stock (RF04, RN04, RN06, RN07).
+// Para hoy se vende contra la producción; para otros días, contra el cupo de preventa (opcional) o como
+// solicitud que el negocio aprueba antes de cobrarla (solicitudes.service.js).
 const prisma = require('../../lib/prisma');
 const { ErrorHttp } = require('../../lib/errores');
 const { obtenerConfig } = require('../../lib/configuracion');
@@ -6,7 +8,7 @@ const { registrarAuditoria } = require('../../lib/auditoria');
 const { codigoPedido } = require('../../lib/codigos');
 const { hoyLima, minutosAhoraLima, instanteLima } = require('../../lib/fechas');
 const { emitir } = require('../../sockets');
-const { reservarStock, liberarReserva, devolverStock } = require('../stock/inventario');
+const { reservarStock, liberarReserva, devolverStock, reducirCupo } = require('../stock/inventario');
 const { pasarelaActiva, PASARELAS } = require('../pagos/pasarelas');
 const { REGLAS_POR_DEFECTO, HORARIO_POR_DEFECTO, horariosDisponibles, validarRecojo, puedeCancelarConDevolucion } = require('./reglas');
 const correos = require('./correos');
@@ -28,6 +30,7 @@ function aDto(pedido, reglas = REGLAS_POR_DEFECTO) {
   const pagado = ['CONFIRMADO', 'LISTO', 'ENTREGADO'].includes(pedido.estado);
   const enCocina = pedido.comandas?.some((c) => ['LISTA', 'ENTREGADA'].includes(c.estado));
   const cancelable =
+    pedido.estado === 'SOLICITADO' ||
     pedido.estado === 'PENDIENTE_PAGO' ||
     (pedido.estado === 'CONFIRMADO' && !enCocina && puedeCancelarConDevolucion({ fechaRecojo: pedido.fechaRecojo, ahora: new Date(), reglas }));
 
@@ -38,6 +41,7 @@ function aDto(pedido, reglas = REGLAS_POR_DEFECTO) {
     fechaRecojo: pedido.fechaRecojo,
     codigoRecojo: pagado ? pedido.codigoRecojo : null,
     reservaExpiraAt: pedido.estado === 'PENDIENTE_PAGO' ? pedido.reservaExpiraAt : null,
+    aprobadoAt: pedido.aprobadoAt ?? null,
     total: Number(pedido.total),
     nota: pedido.nota,
     datosComprobante: pedido.datosComprobante,
@@ -74,7 +78,9 @@ async function bloquearPedido(tx, id) {
 // Cancela un pedido aún no pagado y libera su reserva
 async function cancelarPendiente(tx, pedido, motivo, estadoPago = 'RECHAZADO') {
   for (const item of pedido.items) {
-    await liberarReserva(tx, { productoId: item.productoId, fecha: fechaStock(pedido), cantidad: item.cantidad });
+    const mov = { productoId: item.productoId, fecha: fechaStock(pedido), cantidad: item.cantidad };
+    if (pedido.estado !== 'SOLICITADO') await liberarReserva(tx, mov);
+    if (pedido.aprobadoAt) await reducirCupo(tx, mov);
   }
   await tx.pago.updateMany({ where: { pedidoId: pedido.id, estado: 'PENDIENTE' }, data: { estado: estadoPago } });
   await tx.pedido.update({
@@ -102,7 +108,8 @@ async function crearSesionPago(pedido, cliente) {
   }
 }
 
-// CU04: registra el pedido "Pendiente de pago", reserva el stock 10 minutos (RN06) y abre la sesión de pago
+// CU04: registra el pedido "Pendiente de pago", reserva el stock 10 minutos (RN06) y abre la sesión de pago.
+// Para otro día sin cupo suficiente lo registra como "Solicitado", sin reserva ni cobro (RN04).
 async function crearPedidoWeb(usuario, { fecha, hora, items, comprobante, nota }) {
   const { reglas, horario } = await reglasNegocio();
   const metodo = pasarelaActiva().metodo ?? 'PASARELA';
@@ -122,47 +129,65 @@ async function crearPedidoWeb(usuario, { fecha, hora, items, comprobante, nota }
 
   const total = items.reduce((t, i) => t + Number(porId.get(i.productoId).precio) * i.cantidad, 0);
   const fechaRecojo = instanteLima(fecha, hora);
+  const datos = { usuario, fecha, items, comprobante, nota, porId, total, fechaRecojo, metodo, reglas };
 
-  const pedido = await prisma.$transaction(async (tx) => {
-    // Un cliente no acapara stock: su pedido anterior sin pagar se cancela
-    const anteriores = await tx.pedido.findMany({ where: { clienteId: usuario.id, canal: 'WEB', estado: 'PENDIENTE_PAGO' }, select: { id: true } });
-    for (const { id } of anteriores) {
-      const p = await bloquearPedido(tx, id);
-      if (p.estado === 'PENDIENTE_PAGO') await cancelarPendiente(tx, p, 'Reemplazado por un pedido nuevo');
-    }
-
-    const creado = await tx.pedido.create({
-      data: {
-        codigo: codigoPedido(),
-        canal: 'WEB',
-        estado: 'PENDIENTE_PAGO',
-        clienteId: usuario.id,
-        fechaRecojo,
-        reservaExpiraAt: new Date(Date.now() + reglas.minutosReservaPago * 60_000),
-        total: Math.round(total * 100) / 100,
-        nota: nota || null,
-        datosComprobante: comprobante ?? { tipo: 'BOLETA' },
-        items: {
-          create: items.map((i) => ({
-            productoId: i.productoId,
-            cantidad: i.cantidad,
-            precioUnitario: porId.get(i.productoId).precio, // el precio siempre sale de la BD
-            corte: i.corte ?? null,
-            nota: i.nota || null,
-          })),
-        },
-        pagos: { create: { metodo, estado: 'PENDIENTE', monto: Math.round(total * 100) / 100, usuarioId: usuario.id } },
-      },
-      include: INCLUIR,
-    });
-
-    for (const i of items) await reservarStock(tx, { productoId: i.productoId, fecha, cantidad: i.cantidad });
-    return creado;
-  });
+  let pedido;
+  try {
+    pedido = await prisma.$transaction((tx) => registrarConReserva(tx, datos));
+  } catch (err) {
+    // Hoy solo se vende lo producido; otro día sin cupo suficiente pasa a ser una solicitud
+    if (err.status !== 409 || fecha === hoyLima()) throw err;
+    const solicitud = await prisma.pedido.create({ data: datosPedido(datos, 'SOLICITADO'), include: INCLUIR });
+    emitir('caja', 'solicitud:nueva', { pedido: solicitud.codigo });
+    return { pedido: aDto(solicitud, reglas), pago: null };
+  }
 
   emitir('publico', 'stock:actualizado', { fecha });
   const sesion = await crearSesionPago(pedido, cliente);
   return { pedido: aDto(pedido, reglas), pago: sesion };
+}
+
+function datosPedido({ usuario, items, comprobante, nota, porId, total, fechaRecojo, metodo, reglas }, estado) {
+  const monto = Math.round(total * 100) / 100;
+  return {
+    codigo: codigoPedido(),
+    canal: 'WEB',
+    estado,
+    clienteId: usuario.id,
+    fechaRecojo,
+    reservaExpiraAt: estado === 'PENDIENTE_PAGO' ? new Date(Date.now() + reglas.minutosReservaPago * 60_000) : null,
+    total: monto,
+    nota: nota || null,
+    datosComprobante: comprobante ?? { tipo: 'BOLETA' },
+    items: {
+      create: items.map((i) => ({
+        productoId: i.productoId,
+        cantidad: i.cantidad,
+        precioUnitario: porId.get(i.productoId).precio, // el precio siempre sale de la BD
+        corte: i.corte ?? null,
+        nota: i.nota || null,
+      })),
+    },
+    // La solicitud no tiene pago todavía: se crea al aprobarla
+    ...(estado === 'PENDIENTE_PAGO' && { pagos: { create: { metodo, estado: 'PENDIENTE', monto, usuarioId: usuario.id } } }),
+  };
+}
+
+async function registrarConReserva(tx, datos) {
+  const { usuario, fecha, items } = datos;
+  // Un cliente no acapara stock: su pedido anterior sin pagar se cancela (no los aprobados por el negocio)
+  const anteriores = await tx.pedido.findMany({
+    where: { clienteId: usuario.id, canal: 'WEB', estado: 'PENDIENTE_PAGO', aprobadoAt: null },
+    select: { id: true },
+  });
+  for (const { id } of anteriores) {
+    const p = await bloquearPedido(tx, id);
+    if (p.estado === 'PENDIENTE_PAGO') await cancelarPendiente(tx, p, 'Reemplazado por un pedido nuevo');
+  }
+
+  const creado = await tx.pedido.create({ data: datosPedido(datos, 'PENDIENTE_PAGO'), include: INCLUIR });
+  for (const i of items) await reservarStock(tx, { productoId: i.productoId, fecha, cantidad: i.cantidad });
+  return creado;
 }
 
 async function buscarDelCliente(usuario, codigo) {
@@ -212,6 +237,10 @@ async function cancelar(usuario, codigo) {
 
   const pedido = await prisma.$transaction(async (tx) => {
     const p = await bloquearPedido(tx, encontrado.id);
+    if (p.estado === 'SOLICITADO') {
+      await cancelarPendiente(tx, p, 'Cancelado por el cliente antes de la aprobación');
+      return p;
+    }
     if (p.estado === 'PENDIENTE_PAGO') {
       await cancelarPendiente(tx, p, 'Cancelado por el cliente antes de pagar');
       return p;
@@ -223,7 +252,9 @@ async function cancelar(usuario, codigo) {
       throw new ErrorHttp(409, `Solo puedes cancelar con devolución hasta ${reglas.horasCancelacionConDevolucion} horas antes del recojo`);
     }
     for (const item of p.items) {
-      await devolverStock(tx, { productoId: item.productoId, fecha: fechaStock(p), cantidad: item.cantidad });
+      const mov = { productoId: item.productoId, fecha: fechaStock(p), cantidad: item.cantidad };
+      await devolverStock(tx, mov);
+      if (p.aprobadoAt) await reducirCupo(tx, mov); // el negocio ya no tiene que producirlo
     }
     await tx.comanda.updateMany({ where: { pedidoId: p.id, estado: { in: ['NUEVA', 'EN_PREPARACION'] } }, data: { estado: 'ANULADA' } });
     await tx.pedido.update({
@@ -254,8 +285,17 @@ async function cancelar(usuario, codigo) {
   return { ...(await detalle(usuario, codigo)), reembolsado };
 }
 
-// RN06: tarea programada que libera las reservas cuyo plazo de pago venció
+// RN06: tarea programada que libera las reservas cuyo plazo de pago venció.
+// RN04: también cierra las solicitudes cuya hora de recojo llegó sin que el negocio las revisara.
 async function liberarReservasVencidas(ahora = new Date()) {
+  const sinRevisar = await prisma.pedido.findMany({ where: { estado: 'SOLICITADO', fechaRecojo: { lte: ahora } }, select: { id: true } });
+  for (const { id } of sinRevisar) {
+    await prisma.$transaction(async (tx) => {
+      const p = await bloquearPedido(tx, id);
+      if (p.estado === 'SOLICITADO') await cancelarPendiente(tx, p, 'El negocio no alcanzó a revisar la solicitud a tiempo');
+    });
+  }
+
   const vencidos = await prisma.pedido.findMany({
     where: { estado: 'PENDIENTE_PAGO', reservaExpiraAt: { lt: ahora } },
     select: { id: true },
@@ -265,7 +305,8 @@ async function liberarReservasVencidas(ahora = new Date()) {
     await prisma.$transaction(async (tx) => {
       const p = await bloquearPedido(tx, id);
       if (p.estado !== 'PENDIENTE_PAGO' || p.reservaExpiraAt >= ahora) return;
-      await cancelarPendiente(tx, p, 'Venció el tiempo para pagar (10 minutos)', 'EXPIRADO');
+      const motivo = p.aprobadoAt ? 'Venció el plazo para pagar el pedido aprobado' : 'Venció el tiempo para pagar (10 minutos)';
+      await cancelarPendiente(tx, p, motivo, 'EXPIRADO');
       fechas.add(fechaStock(p));
     });
   }
@@ -278,6 +319,7 @@ module.exports = {
   reglasNegocio,
   aDto,
   bloquearPedido,
+  cancelarPendiente,
   fechaStock,
   horarios,
   crearPedidoWeb,

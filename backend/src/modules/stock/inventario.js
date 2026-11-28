@@ -101,4 +101,26 @@ async function liberarReserva(tx, { productoId, fecha, cantidad }) {
     WHERE producto_id = ${baseId} AND fecha = ${aFechaDb(fecha)}`;
 }
 
-module.exports = { descontarStock, devolverStock, reservarStock, confirmarReserva, liberarReserva };
+// ───── Pedidos solicitados para otro día (RN04) ─────
+// Al aprobar una solicitud el negocio se compromete a producirla: el cupo de preventa del día crece en lo
+// aprobado (solo si aún no hay producción registrada). Si el pedido se cae, ese compromiso se devuelve.
+
+async function ampliarCupo(tx, { productoId, fecha, cantidad }) {
+  const { producto, baseId, unidades } = await datosMovimiento(tx, productoId, cantidad);
+  if (producto.tipoStock === 'CONTINUO') return;
+  const dia = aFechaDb(fecha);
+  await tx.$executeRaw`
+    INSERT INTO stock_diario (producto_id, fecha, cupo_preventa, vendido, reservado, updated_at)
+    VALUES (${baseId}, ${dia}, ${unidades}, 0, 0, NOW(3))
+    ON DUPLICATE KEY UPDATE cupo_preventa = IF(produccion IS NULL, cupo_preventa + ${unidades}, cupo_preventa), updated_at = NOW(3)`;
+}
+
+async function reducirCupo(tx, { productoId, fecha, cantidad }) {
+  const { producto, baseId, unidades } = await datosMovimiento(tx, productoId, cantidad);
+  if (producto.tipoStock === 'CONTINUO') return;
+  await tx.$executeRaw`
+    UPDATE stock_diario SET cupo_preventa = GREATEST(cupo_preventa - ${unidades}, 0)
+    WHERE producto_id = ${baseId} AND fecha = ${aFechaDb(fecha)} AND produccion IS NULL`;
+}
+
+module.exports = { descontarStock, devolverStock, reservarStock, confirmarReserva, liberarReserva, ampliarCupo, reducirCupo };

@@ -6,6 +6,7 @@ const REGLAS_POR_DEFECTO = {
   minutosAnticipacionMinima: 60, // RN03
   diasAnticipacionMaxima: 7, // RN04
   minutosReservaPago: 10, // RN06
+  horasPagoAprobado: 2, // RN04: plazo para pagar un pedido aprobado por el negocio
   horasCancelacionConDevolucion: 2, // RN07
   intervaloRecojoMinutos: 30,
 };

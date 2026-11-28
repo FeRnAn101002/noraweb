@@ -10,6 +10,10 @@ import { useInclinacion } from '../lib/puntero';
 import { useCatalogo } from '../lib/useCatalogo';
 
 const DIAS_VISIBLES = 8; // hoy + 7 (RN04)
+const MAXIMO_A_PEDIDO = 50; // por producto en una solicitud (lo mismo que acepta la API)
+
+// Cuántas unidades se pueden agregar: lo que queda o, si es "A pedido", hasta el máximo de una solicitud
+const maximoDe = (producto) => (producto?.estado === 'A_PEDIDO' ? MAXIMO_A_PEDIDO : (producto?.disponible ?? 0));
 
 function estadoProducto(producto, esHoy) {
   switch (producto.estado) {
@@ -19,6 +23,8 @@ function estadoProducto(producto, esHoy) {
       return esHoy ? { texto: 'Disponible pronto', clase: 'bg-white text-charcoal ring-1 ring-stone-300' } : { texto: 'Sin cupo web', clase: 'bg-white text-charcoal ring-1 ring-stone-300' };
     case 'ENCARGO':
       return { texto: `Encargo · ${producto.anticipacionDias} día`, clase: 'bg-maiz-soft text-maiz-deep' };
+    case 'A_PEDIDO':
+      return { texto: 'A pedido', clase: 'bg-maiz text-ink' };
     default:
       return { texto: `Quedan ${producto.disponible}`, clase: 'bg-panca text-ink' };
   }
@@ -93,7 +99,7 @@ function ModalAgregar({ producto, maximo, onCerrar }) {
 }
 
 function TarjetaProducto({ producto, esHoy, onAgregar, enCarrito }) {
-  const vendible = producto.estado === 'DISPONIBLE' && producto.disponible - enCarrito > 0;
+  const vendible = ['DISPONIBLE', 'A_PEDIDO'].includes(producto.estado) && maximoDe(producto) - enCarrito > 0;
   const estado = estadoProducto(producto, esHoy);
   const palabra = producto.nombre.split(' ')[0];
   const foto = fotoProducto(producto);
@@ -184,7 +190,7 @@ function PasosPedido() {
 }
 
 // Resumen siempre visible en escritorio: se edita sin salir del catálogo
-function ResumenPedido({ carrito, disponibleDe }) {
+function ResumenPedido({ carrito, disponibleDe, esHoy }) {
   const vacio = carrito.items.length === 0;
   return (
     <div className="rounded-3xl bg-white p-5 ring-1 ring-porcelain">
@@ -253,7 +259,11 @@ function ResumenPedido({ carrito, disponibleDe }) {
           Revisar y pagar
         </Link>
       )}
-      <p className="mt-3 text-center text-xs text-charcoal">Separamos tus productos por 10 minutos mientras pagas.</p>
+      <p className="mt-3 text-center text-xs text-charcoal">
+        {esHoy
+          ? 'Separamos tus productos por 10 minutos mientras pagas.'
+          : 'Si para ese día no hay cupo, tu pedido queda como solicitud y lo pagas cuando lo aprobemos.'}
+      </p>
     </div>
   );
 }
@@ -269,7 +279,7 @@ export default function Pedir() {
 
   const dias = Array.from({ length: DIAS_VISIBLES }, (_, i) => sumarDias(hoy, i));
   const productos = catalogo?.categorias.flatMap((c) => c.productos) ?? [];
-  const disponibleDe = (id) => productos.find((p) => p.id === id)?.disponible ?? 0;
+  const disponibleDe = (id) => maximoDe(productos.find((p) => p.id === id));
 
   return (
     <div>
@@ -344,7 +354,7 @@ export default function Pedir() {
 
         <aside className="hidden lg:block" aria-label="Resumen del pedido">
           <div className="sticky top-28">
-            <ResumenPedido carrito={carrito} disponibleDe={disponibleDe} />
+            <ResumenPedido carrito={carrito} disponibleDe={disponibleDe} esHoy={fecha === hoy} />
           </div>
         </aside>
       </div>
@@ -364,7 +374,7 @@ export default function Pedir() {
       {agregando && (
         <ModalAgregar
           producto={agregando}
-          maximo={Math.min(50, agregando.disponible - carrito.enCarrito(agregando.id))}
+          maximo={Math.min(50, maximoDe(agregando) - carrito.enCarrito(agregando.id))}
           onCerrar={(_agregado, mensaje) => {
             setAgregando(null);
             if (mensaje) setAnuncio(mensaje);

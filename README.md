@@ -125,6 +125,20 @@ Flujo: catálogo (elige el día) → carrito (corte y nota) → `/checkout` (hor
   como `REEMBOLSO_PENDIENTE`. Igual pasa si el monto pagado no coincide con el pedido.
 - Al confirmarse: código de recojo, comanda para cocina (evento `comanda:nueva`) y correo de confirmación.
 
+### Solicitudes para otros días (RN04)
+
+La dueña solo registra el stock del día; los pedidos para otros días los aprueba ella.
+
+- Para **hoy** se vende contra la producción registrada, como arriba.
+- Para **otro día** el cupo de preventa (`/admin/preventa`) es opcional: si alcanza, el pedido se paga al instante.
+  Si no hay cupo o no alcanza, el producto se ve **A pedido** y el pedido queda **Solicitado**, sin reserva ni cobro.
+- En **Caja → Solicitudes** (o **Administración → Solicitudes**) suena un aviso. **Aprobar** amplía el cupo de ese
+  día con lo aprobado, separa el stock y da 2 horas para pagar con Yape (`reglas.pedidos.horasPagoAprobado`).
+  **Rechazar** exige motivo; el cliente lo ve al instante y no se le cobra nada.
+- Si el pedido aprobado no se paga a tiempo, vence y devuelve lo comprometido del cupo. Una solicitud sin revisar
+  se cierra sola al llegar la hora de recojo.
+- Código: `backend/src/modules/pedidos/solicitudes.service.js` y `frontend/src/features/caja/Solicitudes.jsx`.
+
 ### Pasarela
 
 `PASARELA` en `backend/.env` elige la implementación (todas cumplen la misma interfaz):

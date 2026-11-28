@@ -101,6 +101,8 @@ export default function Pagar() {
   const vencido = restante === 0 && pedido.estado === 'PENDIENTE_PAGO' && new Date(pedido.reservaExpiraAt) <= Date.now();
   const minutos = Math.floor(restante / 60000);
   const segundos = Math.floor((restante % 60000) / 1000);
+  // Un pedido aprobado tiene horas para pagarse: se muestra "1 h 45 min"; la reserva normal, "9:59"
+  const tiempo = minutos >= 60 ? `${Math.floor(minutos / 60)} h ${minutos % 60} min` : `${minutos}:${String(segundos).padStart(2, '0')}`;
 
   return (
     <div className="mx-auto grid max-w-4xl gap-5 lg:grid-cols-[1fr_320px]">
@@ -109,7 +111,7 @@ export default function Pagar() {
           <h1 className="text-4xl">Pagar pedido {pedido.codigo}</h1>
           {!vencido && (
             <span className={`rounded-full px-3 py-1 text-sm font-medium ${restante < 120000 ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900'}`} aria-live="polite">
-              Separado por {minutos}:{String(segundos).padStart(2, '0')}
+              Separado por {tiempo}
             </span>
           )}
         </div>

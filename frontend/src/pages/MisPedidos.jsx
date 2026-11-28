@@ -5,6 +5,7 @@ import { fechaHoraLima } from '../lib/fechas';
 import { Aviso, Insignia, Tarjeta } from '../components/ui';
 
 export const ESTADOS = {
+  SOLICITADO: { texto: 'Esperando aprobación', color: 'ambar' },
   PENDIENTE_PAGO: { texto: 'Pendiente de pago', color: 'ambar' },
   VERIFICANDO_PAGO: { texto: 'Verificando tu Yape', color: 'ambar' },
   CONFIRMADO: { texto: 'Pagado · en preparación', color: 'azul' },
