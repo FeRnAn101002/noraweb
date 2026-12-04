@@ -21,12 +21,18 @@ async function exigirSesionAbierta(cliente = prisma) {
 
 // Totales de la sesión: lo cobrado por método, ingresos/egresos y el efectivo que debería haber
 async function resumen(sesion) {
-  const [pagos, movimientos, web] = await Promise.all([
+  const [pagos, movimientos, web, yapeWeb] = await Promise.all([
     prisma.pago.groupBy({ by: ['metodo'], where: { sesionCajaId: sesion.id, estado: 'APROBADO' }, _sum: { monto: true }, _count: true }),
     prisma.movimientoCaja.findMany({ where: { sesionCajaId: sesion.id }, orderBy: { id: 'asc' } }),
     // Informativo: ventas web pagadas en línea durante la sesión (no pasan por el cajón)
     prisma.pago.aggregate({
       where: { metodo: 'PASARELA', estado: 'APROBADO', createdAt: { gte: sesion.abiertaAt, ...(sesion.cerradaAt ? { lte: sesion.cerradaAt } : {}) } },
+      _sum: { monto: true },
+      _count: true,
+    }),
+    // De lo cobrado por Yape, cuánto vino de pedidos web verificados en esta caja
+    prisma.pago.aggregate({
+      where: { sesionCajaId: sesion.id, metodo: 'YAPE', estado: 'APROBADO', pedido: { canal: 'WEB' } },
       _sum: { monto: true },
       _count: true,
     }),
@@ -43,6 +49,7 @@ async function resumen(sesion) {
     porMetodo,
     totalCobrado: s(c(porMetodo.EFECTIVO.total) + c(porMetodo.YAPE.total) + c(porMetodo.TARJETA.total)),
     web: { total: s(c(web._sum.monto)), cantidad: web._count },
+    yapeWeb: { total: s(c(yapeWeb._sum.monto)), cantidad: yapeWeb._count },
     ingresos: s(ingresos),
     egresos: s(egresos),
     movimientos: movimientos.map((m) => ({ id: m.id, tipo: m.tipo, monto: Number(m.monto), motivo: m.motivo, createdAt: m.createdAt })),

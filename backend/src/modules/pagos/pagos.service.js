@@ -12,7 +12,7 @@ const { siguienteNumeroComanda } = require('../cocina/comandas');
 
 const YA_PAGADO = ['CONFIRMADO', 'LISTO', 'ENTREGADO'];
 
-// resultado: { montoCentimos, transaccionId, metodo?, usuarioId?, estadoEsperado? }. Devuelve el pedido confirmado o null.
+// resultado: { montoCentimos, transaccionId, metodo?, usuarioId?, sesionCajaId?, estadoEsperado? }. Devuelve el pedido confirmado o null.
 async function confirmarPago(pedidoId, resultado) {
   const metodo = resultado.metodo ?? 'PASARELA';
   let confirmado = null;
@@ -44,11 +44,24 @@ async function confirmarPago(pedidoId, resultado) {
       if (pendiente) {
         await tx.pago.update({
           where: { id: pendiente.id },
-          data: { estado: 'APROBADO', referencia: resultado.transaccionId, ...(resultado.usuarioId && { usuarioId: resultado.usuarioId }) },
+          data: {
+            estado: 'APROBADO',
+            referencia: resultado.transaccionId,
+            ...(resultado.usuarioId && { usuarioId: resultado.usuarioId }),
+            ...(resultado.sesionCajaId && { sesionCajaId: resultado.sesionCajaId }),
+          },
         });
       } else {
         await tx.pago.create({
-          data: { pedidoId: p.id, metodo, estado: 'APROBADO', monto: p.total, referencia: resultado.transaccionId, usuarioId: resultado.usuarioId },
+          data: {
+            pedidoId: p.id,
+            metodo,
+            estado: 'APROBADO',
+            monto: p.total,
+            referencia: resultado.transaccionId,
+            usuarioId: resultado.usuarioId,
+            sesionCajaId: resultado.sesionCajaId ?? null,
+          },
         });
       }
 

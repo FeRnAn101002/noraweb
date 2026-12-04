@@ -7,6 +7,7 @@ const { emitir } = require('../../sockets');
 const { reservarStock } = require('../stock/inventario');
 const pedidos = require('../pedidos/pedidos.service');
 const { confirmarPago } = require('./pagos.service');
+const { sesionAbierta } = require('../caja/sesion.service');
 
 const avisarCliente = (pedido) =>
   pedido.clienteId && emitir(`usuario:${pedido.clienteId}`, 'pedido:actualizado', { codigo: pedido.codigo, estado: pedido.estado });
@@ -101,11 +102,14 @@ async function buscarPorVerificar(codigo) {
 // La caja vio el pago en la app: el pedido pasa a cocina y el cliente recibe su código de recojo
 async function confirmar(codigo, usuario) {
   const p = await buscarPorVerificar(codigo);
+  // El Yape confirmado entra al resumen de la caja abierta (no al efectivo del cajón)
+  const sesion = await sesionAbierta();
   const confirmado = await confirmarPago(p.id, {
     montoCentimos: Math.round(Number(p.total) * 100),
     transaccionId: p.pagos[0]?.referencia ?? null,
     metodo: 'YAPE',
     usuarioId: usuario.id,
+    sesionCajaId: sesion?.id ?? null,
     estadoEsperado: 'VERIFICANDO_PAGO',
   });
   if (!confirmado) throw new ErrorHttp(409, 'Este pago ya fue revisado');

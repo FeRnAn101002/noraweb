@@ -36,11 +36,13 @@ export default function CajaLayout() {
     recargarSesion();
     const socket = obtenerSocket();
     socket.on('caja:actualizada', recargarSesion);
+    socket.on('yape:revisado', recargarSesion); // un Yape web confirmado suma al resumen de la caja
     // Puntos de aviso en las pestañas cuando llega algo nuevo
     const marcadores = SECCIONES.filter((s) => s.evento).map((s) => [s.evento, () => setAvisos((a) => ({ ...a, [s.to]: true }))]);
     marcadores.forEach(([ev, fn]) => socket.on(ev, fn));
     return () => {
       socket.off('caja:actualizada', recargarSesion);
+      socket.off('yape:revisado', recargarSesion);
       marcadores.forEach(([ev, fn]) => socket.off(ev, fn));
     };
   }, [recargarSesion]);

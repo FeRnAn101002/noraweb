@@ -33,6 +33,8 @@ const caja = (ruta, cuerpo) => request(app).post(`/api/pagos/yape/${ruta}`).set(
 const stock = () => prisma.stockDiario.findUnique({ where: { productoId_fecha: { productoId: producto.id, fecha: aFechaDb(MANANA) } } });
 const pedidoDb = (codigo) => prisma.pedido.findUnique({ where: { codigo }, include: { pagos: { orderBy: { id: 'desc' } }, comandas: true } });
 
+let sesionCreada = null;
+
 beforeAll(async () => {
   [tokenCliente, tokenCaja] = await Promise.all([token('cliente@noraweb.local'), token('caja@noraweb.local')]);
   configAnterior = await prisma.configuracion.findUnique({ where: { clave: 'yape' } });
@@ -49,6 +51,7 @@ afterAll(async () => {
   await prisma.pedidoItem.deleteMany({ where: { pedidoId: { in: ids } } });
   await prisma.comanda.deleteMany({ where: { pedidoId: { in: ids } } });
   await prisma.pedido.deleteMany({ where: { id: { in: ids } } });
+  if (sesionCreada) await prisma.sesionCaja.delete({ where: { id: sesionCreada } });
   await prisma.stockDiario.deleteMany({ where: { productoId: producto.id } });
   await prisma.producto.delete({ where: { id: producto.id } });
   await prisma.configuracion.deleteMany({ where: { clave: 'yape' } });
@@ -107,6 +110,30 @@ describe('Pago con Yape verificado en caja', () => {
     expect(db.comandas).toHaveLength(1);
     expect(db.pagos[0]).toMatchObject({ metodo: 'YAPE', estado: 'APROBADO', referencia: OPERACION });
     expect(await stock()).toMatchObject({ reservado: 0, vendido: 2 });
+  });
+
+  test('con la caja abierta, el Yape confirmado suma al resumen de la caja sin tocar el efectivo', async () => {
+    let sesion = await prisma.sesionCaja.findFirst({ where: { cerradaAt: null } });
+    if (!sesion) {
+      const cajero = await prisma.usuario.findUnique({ where: { email: 'caja@noraweb.local' } });
+      sesion = await prisma.sesionCaja.create({ data: { cajeroId: cajero.id, montoInicial: 50 } });
+      sesionCreada = sesion.id;
+    }
+    const verCaja = async () => (await request(app).get('/api/caja/sesion').set('Authorization', `Bearer ${tokenCaja}`)).body.abierta.resumen;
+    const antes = await verCaja();
+
+    const { body } = await crearPedido(1);
+    const { codigo } = body.pedido;
+    const operacion = String(Date.now()).slice(-9);
+    await request(app).post(`/api/pedidos/${codigo}/yape`).set('Authorization', `Bearer ${tokenCliente}`).send({ operacion, pagador: 'Cliente Prueba' });
+    expect((await caja(`${codigo}/confirmar`)).status).toBe(200);
+
+    expect((await pedidoDb(codigo)).pagos[0]).toMatchObject({ metodo: 'YAPE', estado: 'APROBADO', sesionCajaId: sesion.id });
+    const despues = await verCaja();
+    expect(despues.porMetodo.YAPE.total).toBeCloseTo(antes.porMetodo.YAPE.total + 8);
+    expect(despues.porMetodo.YAPE.cantidad).toBe(antes.porMetodo.YAPE.cantidad + 1);
+    expect(despues.yapeWeb.cantidad).toBe(antes.yapeWeb.cantidad + 1);
+    expect(despues.efectivoEsperado).toBe(antes.efectivoEsperado);
   });
 
   test('el mismo número de operación no sirve para otro pedido', async () => {

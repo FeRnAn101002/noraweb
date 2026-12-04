@@ -108,7 +108,7 @@ export default function SesionCaja() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Metrica etiqueta="Efectivo esperado en el cajón" valor={soles(r.efectivoEsperado)} detalle={`Fondo ${soles(abierta.montoInicial)} + ventas + ingresos − egresos`} destacada />
         <Metrica etiqueta="Efectivo" valor={soles(r.porMetodo.EFECTIVO.total)} detalle={`${r.porMetodo.EFECTIVO.cantidad} cobros`} />
-        <Metrica etiqueta="Yape" valor={soles(r.porMetodo.YAPE.total)} detalle={`${r.porMetodo.YAPE.cantidad} cobros`} />
+        <Metrica etiqueta="Yape" valor={soles(r.porMetodo.YAPE.total)} detalle={`${r.porMetodo.YAPE.cantidad} cobros${r.yapeWeb?.cantidad ? ` · ${r.yapeWeb.cantidad} de pedidos web (${soles(r.yapeWeb.total)})` : ''}`} />
         <Metrica etiqueta="Tarjeta" valor={soles(r.porMetodo.TARJETA.total)} detalle={`${r.porMetodo.TARJETA.cantidad} cobros`} />
       </div>
       <p className="text-sm text-stone-600">
