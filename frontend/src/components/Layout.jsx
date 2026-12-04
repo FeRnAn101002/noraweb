@@ -5,11 +5,11 @@ import { REDES, enlaceWhatsapp, useAtencion, useNegocio } from '../lib/negocio';
 import Marca from './Marca';
 
 const ENLACES = [
-  { to: '/pedir', texto: 'Pedir', publico: true },
+  { to: '/pedir', texto: 'Pedir', publico: true, compra: true },
   { to: '/#nuestra-historia', texto: 'Historia', publico: true, ancla: true },
   { to: '/#galeria', texto: 'Galería', publico: true, ancla: true },
   { to: '/#como-funciona', texto: 'Cómo funciona', publico: true, ancla: true },
-  { to: '/pedidos', texto: 'Mis pedidos', roles: ['CLIENTE'], soloRol: true },
+  { to: '/pedidos', texto: 'Mis pedidos', roles: ['CLIENTE'] },
   { to: '/mozo', texto: 'Salón', roles: ['MOZO'] },
   { to: '/cocina', texto: 'Cocina', roles: ['COCINA'] },
   { to: '/caja', texto: 'Caja', roles: ['CAJERO'] },
@@ -103,8 +103,12 @@ export default function Layout() {
   const negocio = useNegocio();
   const { pathname } = useLocation();
   const esPersonal = usuario && usuario.rol !== 'CLIENTE';
+  // La administración también puede comprar en la tienda: ve Pedir, el carrito y sus propios pedidos
+  const puedeComprar = !esPersonal || usuario.rol === 'ADMIN';
   const enlaces = ENLACES.filter((e) =>
-    e.publico ? !esPersonal : usuario && (e.roles.includes(usuario.rol) || (usuario.rol === 'ADMIN' && !e.soloRol)),
+    e.publico
+      ? !esPersonal || (e.compra && puedeComprar)
+      : usuario && (e.roles.includes(usuario.rol) || (usuario.rol === 'ADMIN' && !e.soloRol)),
   );
   // Inicio y Pedir usan bandas a todo el ancho; el resto de páginas, el contenedor con márgenes
   const inicio = pathname === '/' || pathname === '/pedir';
@@ -156,7 +160,7 @@ export default function Layout() {
                 </Icono>
               </Link>
             )}
-            {!esPersonal && (
+            {puedeComprar && (
               <Link to="/carrito" className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-porcelain active:bg-maiz-soft" aria-label={`Carrito, ${unidades} productos`}>
                 <Icono>
                   <path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8Z" />
