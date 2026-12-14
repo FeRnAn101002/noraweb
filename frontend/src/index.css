@@ -126,7 +126,7 @@
  */
 @theme {
   --ease-salida: cubic-bezier(0.2, 0, 0, 1);
-  --animate-revelar-foto: revelar-foto 1100ms var(--ease-salida) both;
+  --animate-revelar-foto: revelar-foto 1100ms var(--ease-salida) backwards;
   --animate-asentar-foto: asentar-foto 1800ms var(--ease-salida) both;
   --animate-subir-linea: subir-linea 700ms var(--ease-salida) both;
   --animate-aparecer: aparecer 420ms var(--ease-salida) both;
